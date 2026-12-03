@@ -195,8 +195,7 @@
   .topbar-home .tf:hover{opacity:.6}
   /* About / Contact / detail share the landing header; the mobile filter row
      on detail stays hidden on desktop. */
-  @media (min-width:1101px){ .topbar-inner .topbar-center{display:none}
-    .page-detail .topbar-inner{position:absolute;background:transparent} }
+  @media (min-width:1101px){ .topbar-inner .topbar-center{display:none} }
   @media (prefers-reduced-motion:reduce){
     .home-tint,.home-hit > span,.home-figure image-slot{transition:none}
   }
@@ -244,9 +243,22 @@
     .topbar-projects .pf-sep{width:1px;height:26px;background:var(--ink-brown);opacity:.55;margin:0 -8px}
     .page-projects .projects{padding-top:280px;padding-bottom:120px}
     .page-projects .works2{width:1100px;border-top:1px solid var(--orange)}
-    .page-projects .work-row{grid-template-columns:minmax(0,1fr) 80px 420px;column-gap:28px;align-items:center;
+    /* title left; on the right a column with the year on the title's cap
+       line (top of the "T") and the tags on its baseline, space between.
+       Offsets come from the fonts' metrics (Zodiak: ascent .99, descent .28,
+       cap .70 · Space Grotesk: ascent .98, descent .29, figures .72). */
+    .page-projects .work-row{--wt:clamp(34px,4.1vw,62px);grid-template-columns:minmax(0,1fr) 420px;
+                             column-gap:28px;align-items:stretch;
                              padding:12px 0 12px 50px;border-bottom:1px solid var(--orange)}
-    .page-projects .w-ttl{font-family:var(--font-serif);font-weight:300;font-size:clamp(34px,4.1vw,62px);
+    /* bottom-anchored with a fixed gap: the gap is exactly what a one-line
+       row leaves between year and tags, so a taller row (two-line title or
+       tags) keeps the same spacing and only the empty space above grows. */
+    .page-projects .w-meta{display:flex;flex-direction:column;justify-content:flex-end;
+                           align-items:flex-start;gap:max(6px, calc(var(--wt) * .7 - 24.85px))}
+    .page-projects .w-meta > .w-yr{line-height:1;padding-top:calc(4px + var(--wt) * .175 - 2.75px)}
+    .page-projects .w-meta > .w-tags{line-height:1.25;padding-bottom:calc(4px + var(--wt) * .165 - 3.9px)}
+    .page-projects .work-row > .w-ttl{align-self:end}
+    .page-projects .w-ttl{font-family:var(--font-serif);font-weight:300;font-size:var(--wt);
                           line-height:1.04;letter-spacing:.005em;color:var(--ink-brown);padding:4px 0}
     .page-projects .w-yr,.page-projects .w-tags{font-size:14px;font-weight:400;color:var(--ink-brown);opacity:.55}
     .page-projects .w-tags{width:auto;justify-self:start}
@@ -276,9 +288,19 @@
   .works-bg > div{position:absolute;inset:0;opacity:0;transition:opacity 1.3s ease;background-repeat:no-repeat}
   .works-bg > div.on{opacity:1}
   @media (min-width:1101px){
-    /* header sits on the glow (no cream bar) and scrolls away with the page */
-    .page-projects .topbar-projects{position:absolute;background:transparent}
-    .page-projects .topbar-projects.scrolled{border-bottom:0}
+    /* Works, project, About + Contact pages: the header stays pinned. At the top it sits on the
+       page (no bar, full 96px logo); once you scroll it tightens into a slim
+       cream bar with a smaller logo and a hairline, so Works / About / Contact
+       (and the filters) are always one click away — like the mobile About page. */
+    .page-projects .topbar-projects,.topbar-inner{position:fixed;background:transparent;
+      border-bottom:1px solid transparent;
+      transition:padding .35s cubic-bezier(.33,0,.2,1),background-color .35s ease,border-color .35s ease,row-gap .35s ease}
+    .page-projects .topbar-projects .topbar-logo,.topbar-inner .topbar-logo{
+      transition:width .35s cubic-bezier(.33,0,.2,1),height .35s cubic-bezier(.33,0,.2,1)}
+    .page-projects .topbar-projects.scrolled,.topbar-inner.scrolled{padding-top:12px;padding-bottom:12px;
+      background:var(--bg);border-bottom-color:var(--border)}
+    .page-projects .topbar-projects.scrolled{row-gap:12px}
+    .page-projects .topbar-projects.scrolled .topbar-logo,.topbar-inner.scrolled .topbar-logo{width:56px;height:56px}
   }
 
   /* ---- WIDE CONTENT (detail) ---- */
@@ -309,6 +331,11 @@
   .detail-head{margin-bottom:64px}
   .detail-wide .detail-title{font-size:clamp(2.8rem,5.2vw,5rem);margin:0 0 25px;
                              line-height:1.02;letter-spacing:-.015em}
+  /* project page title: serif (Zodiak) Light, like the works index */
+  /* meta row separators: thin black hairlines instead of the orange "|" */
+  .page-detail .detail-meta .sep{display:inline-block;width:1px;height:1em;overflow:hidden;
+                                 color:transparent;background:#000;user-select:none}
+  .page-detail .detail-title{font-family:var(--font-serif);font-weight:300;letter-spacing:.005em}
   .detail-wide .detail-meta{font-size:1.08rem;gap:16px;margin:0 0 50px}
   .detail-wide .detail-links{gap:22px;margin-bottom:0}
   .detail-wide .dlink{font-size:1rem}
@@ -720,25 +747,11 @@
     });
   </script>
 
-  <script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
-  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
-  <script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/react@18.3.1/umd/react.production.min.js" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js" crossorigin="anonymous"></script>
+  <script>window.__IMG_THUMBS={"translated-bmqdvf8d7":["media/translated-bmqdvf8d7-47ef648ad3.webp",1,0,0],"forward-march-bmqbdqtd3":["media/forward-march-bmqbdqtd3-633bc88739.webp",1,0,0],"notes-on-air-bmpx1qqql":["media/notes-on-air-bmpx1qqql-0de3ec8443.webp",1,0,0],"three-seas-bmqdw96k4":["media/three-seas-bmqdw96k4-b6fc3b003d.webp",1,0,0],"no-records-bmqbc8plc":["media/no-records-bmqbc8plc-2b8a3bf948.webp",1,0,0],"one-and-many-bmqdmx9zw":["media/one-and-many-bmqdmx9zw-6305aab0a4.webp",1,0,0],"90s-onstage-bmq3m0sf5":["media/90s-onstage-bmq3m0sf5-7dee58affe.webp",1,0,0],"trash-bmq3i6ez8":["media/trash-bmq3i6ez8-00e7a3d082.webp",1,0,0],"little-did-they-know-bmq487jf1":["media/little-did-they-know-bmq487jf1-9731d483b0.webp",1,0,0],"breaking-dam-bmqdoxc54":["media/breaking-dam-bmqdoxc54-8ef2dbee09.webp",1,0,0],"subsoil-bmqdq7ug4":["media/subsoil-bmqdq7ug4-60086a6b3b.webp",1,0,0],"epipe-bmqdqrcu8":["media/epipe-bmqdqrcu8-c5c75d21ce.webp",1,0,0],"tapestry-studio-bmqdtq24t":["media/tapestry-studio-bmqdtq24t-77520c33c2.webp",1,0,0],"dark-world-bmpwrp7dt":["media/dark-world-bmpwrp7dt-a80ff7be97.webp",1,0,0],"into-unknown-bmqcsyvrp":["media/into-unknown-bmqcsyvrp-39923dbf54.webp",1,0,0],"skin-body-i-bmqdxagyc":["media/skin-body-i-bmqdxagyc-e1a12f2e91.webp",1,0,0],"climavore-bmq46cbld":["media/climavore-bmq46cbld-84c8532045.webp",1,0,0],"new-mq6uqjq1-bmqbdfqtc":["media/new-mq6uqjq1-bmqbdfqtc-c0498c73ab.webp",1,0,0]};</script>
+  <script src="image-slot.js?v=6"></script>
 
-  <script src="image-slot.js?v=5"></script>
-
-  <script type="text/babel" src="Logo.jsx"></script>
-  <script type="text/babel" src="Header.jsx"></script>
-  <script type="text/babel" src="TopBar.jsx"></script>
-  <script type="text/babel" src="Home.jsx"></script>
-  <script type="text/babel" src="Projects.jsx"></script>
-  <script type="text/babel" src="MediaGrid.jsx"></script>
-  <script type="text/babel" src="Detail.jsx"></script>
-  <script type="text/babel" src="InfoGrid.jsx"></script>
-  <script type="text/babel" src="tweaks-panel.jsx"></script>
-  <script type="text/babel" src="GridTweaks.jsx"></script>
-  <script type="text/babel" src="App.jsx"></script>
-  <script type="text/babel">
-    ReactDOM.createRoot(document.getElementById("root")).render(<App />);
-  </script>
+  <script src="app.js?v=179e4b7289"></script>
 </body>
 </html>

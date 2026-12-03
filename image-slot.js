@@ -72,6 +72,14 @@
   const INDEX_FILE  = 'img-index.state.json';
   const fileFor = (store) =>
     'img-' + String(store || 'misc').replace(/[^a-z0-9_-]/gi, '_') + '.state.json';
+  // Live site only: small WebP copies of hover pictures, listed by the exported
+  // page as window.__IMG_THUMBS = { slotId: [url, s, x, y] }. A slot with the
+  // data-thumb attribute shows its copy and never fetches the full shard
+  // (unless the copy fails to load). The editor has no list → unchanged.
+  const thumbFor = (el) => {
+    const m = window.__IMG_THUMBS;
+    return (m && el.id && !el._thumbFailed && el.hasAttribute('data-thumb') && m[el.id]) || null;
+  };
 
   const subs = new Set();
 
@@ -120,7 +128,7 @@
     // Background legacy load: when it resolves, re-notify so any slot still
     // relying on the legacy fallback (no shard yet) fills in.
     loadLegacy().then(function () { subs.forEach((fn) => fn()); });
-    s.loadP = fetch(fileFor(store), { cache: 'no-cache' })
+    s.loadP = fetch(fileFor(store), { cache: window.__IMG_THUMBS ? 'default' : 'no-cache' })
       .then((r) => (r.ok ? r.json() : null)).catch(() => null)
       .then(applyShard)
       .catch(function (err) {
@@ -481,7 +489,7 @@
       // frame's clamp range.
       this._ro = new ResizeObserver(() => this._render());
       this._ro.observe(this);
-      loadStore(this._storeName());
+      if (!thumbFor(this)) loadStore(this._storeName());
       this._render();
     }
 
@@ -691,8 +699,20 @@
       // tool, so its value isn't guaranteed canvas-originated — only accept
       // data:image/ URLs from it. The `src` attribute is author-controlled
       // (Claude wrote it into the HTML) so it passes through unchanged.
-      let stored = this.id ? getSlot(this._storeName(), this.id) : this._local;
-      if (stored && stored.u && !/^data:image\//i.test(stored.u)) stored = null;
+      const th = thumbFor(this);
+      let stored = th ? { u: th[0], s: th[1], x: th[2], y: th[3] }
+        : (this.id ? getSlot(this._storeName(), this.id) : this._local);
+      if (!th && stored && stored.u && !/^data:image\//i.test(stored.u)) stored = null;
+      if (th && !this._thumbWatch) {
+        // The copy is missing on the server → fall back to the full picture.
+        this._thumbWatch = true;
+        this._img.addEventListener('error', () => {
+          if (this._thumbFailed || !thumbFor(this)) return;
+          this._thumbFailed = true;
+          loadStore(this._storeName());
+          this._render();
+        });
+      }
       const srcAttr = this.getAttribute('src') || '';
       this._userUrl = (stored && stored.u) || null;
       const url = this._userUrl || srcAttr;
