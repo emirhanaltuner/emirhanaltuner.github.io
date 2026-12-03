@@ -286,7 +286,7 @@ function CategoryRow({ i, name, total, used, actions }) {
 }
 window.CategoryRow = CategoryRow;
 
-function GridTweaks({ page, t, setTweak, selected, actions, copied, projectSelected, onProjectSelectedChange, projectPublished, onProjectPublishedChange, onCreateProject, homePinned, allProjects, homeTitleColors, filterOrder }) {
+function GridTweaks({ page, t, setTweak, selected, actions, copied, projectSelected, onProjectSelectedChange, projectPublished, onProjectPublishedChange, projectHoverImage, onCreateProject, homePinned, allProjects, homeTitleColors, filterOrder }) {
   const onDetail = page === "detail";
   const onGrid = page === "detail" || page === "about" || page === "contact";
   const [showNewProjectModal, setShowNewProjectModal] = React.useState(false);
@@ -533,6 +533,15 @@ function GridTweaks({ page, t, setTweak, selected, actions, copied, projectSelec
               </div>
               {selected.type === "image" &&
                 <React.Fragment>
+                  {page === "detail" && (
+                    <React.Fragment>
+                      <TweakToggle label="Works hover image" value={projectHoverImage === selected.id}
+                                   onChange={(v) => actions.updateHeader({ hoverImage: v ? selected.id : "" })} />
+                      <div style={{ fontSize: 11, opacity: 0.55, padding: "0 0 6px", lineHeight: 1.5 }}>
+                        The picture that follows the mouse on the Works list. Off everywhere = the first image of the page.
+                      </div>
+                    </React.Fragment>
+                  )}
                   <TweakSelect label="Ratio" value={selected.ratio || "3/2"} options={IMG_RATIOS}
                                onChange={(v) => actions.update(selected.id, { ratio: v })} />
                   <div className="twk-row">

@@ -836,9 +836,10 @@ function App() {
 
   return (
     <div className={"ds-page app page-" + page + (t.editLayout ? " editing" : "")}>
+      <SiteCursor editing={t.editLayout} />
       <TopBar page={page} filter={filter} setFilter={setFilter} go={go} projects={mergedProjects} filterOrder={filterOrder} />
       {page === "home" && <Home go={go} setFilter={setFilter} projects={mergedProjects} isPublished={isPublished} editing={t.editLayout} homePinned={homePinned} titleColors={content.homeTitleColors || {}} />}
-      {page === "projects" && <Projects projects={mergedProjects} filter={filter} go={go}
+      {page === "projects" && <Projects projects={mergedProjects} filter={filter} go={go} layouts={layouts}
                                          isPublished={isPublished} editing={t.editLayout} />}
       {page === "detail" && !routeMissing && (
         <Detail project={project} layout={layout} tweaks={t}
@@ -858,6 +859,7 @@ function App() {
                   selected={selectedBlock} actions={actions} copied={copied}
                   projectSelected={project.selected} onProjectSelectedChange={actions.updateSelected}
                   projectPublished={project.published} onProjectPublishedChange={actions.updatePublished}
+                  projectHoverImage={page === "detail" && window.previewBlockId ? window.previewBlockId(project, layout) : null}
                   onCreateProject={actions.createProject}
                   homePinned={homePinned} allProjects={mergedProjects} homeTitleColors={content.homeTitleColors || {}} filterOrder={filterOrder} />
     </div>

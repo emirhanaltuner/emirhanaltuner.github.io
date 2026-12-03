@@ -5,6 +5,19 @@
 //   • about / contact     → simple nav CENTER with the active item highlighted + caret
 // The header is absolutely positioned over the top band so each page's content can
 // begin at a fixed offset (250px / 220px) below it.
+// Category ↔ project-tag matching, shared by the top bar and the Works list.
+function catTokens(cat) {
+  return String(cat || "").toLowerCase().split(/\s*(?:\+|&|,|\band\b)\s*/).map((x) => x.trim()).filter(Boolean);
+}
+function catTagMatch(cat, tag) {
+  return catTokens(cat).some((k) => tag === k || tag.startsWith(k + " "));
+}
+function catMatches(cat, p) {
+  const tags = String(p.disciplines || p.tags || "").toLowerCase().split(",").map((x) => x.trim()).filter(Boolean);
+  return tags.some((t) => catTagMatch(cat, t));
+}
+window.catMatches = catMatches;
+
 function TopBar({ page, filter, setFilter, go, projects, filterOrder }) {
   const [menuOpen, setMenuOpen] = React.useState(false);
   const [projOpen, setProjOpen] = React.useState(false);
@@ -20,33 +33,27 @@ function TopBar({ page, filter, setFilter, go, projects, filterOrder }) {
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, [page]);
-  // Derive filter list dynamically from all project tags. "selected" is always
-  // first; the rest follow the author-controlled order in `filterOrder` (set
-  // from the Tweaks panel). Any tag a project uses that ISN'T in filterOrder
-  // auto-appears after the ordered ones (alphabetically) — so the top bar stays
-  // in sync when projects gain new disciplines.
+  // Top-bar categories = the panel's category list, in the panel's order (empty
+  // slots skipped). A category matches a project through its parts: "exhibition
+  // design + production" matches projects tagged "exhibition design" OR
+  // "production"; "web" also matches "web projects" (see catMatches). Any tag no
+  // category covers still auto-appears after them (alphabetically), so a new
+  // discipline never goes missing.
   const filters = React.useMemo(() => {
-    const orderMap = {};
-    (filterOrder || []).forEach((name, i) => {
+    const cats = [];
+    (filterOrder || []).forEach((name) => {
       const n = String(name || "").toLowerCase().trim();
-      if (n && !(n in orderMap)) orderMap[n] = i;
+      if (n && !cats.includes(n)) cats.push(n);
     });
-    const seen = new Set();
+    const extra = new Set();
     (projects || []).forEach((p) => {
-      const source = p.disciplines || p.tags || "";
-      if (!source) return;
-      source.split(",").forEach((t) => {
+      String(p.disciplines || p.tags || "").split(",").forEach((t) => {
         const tag = t.trim().toLowerCase();
-        if (tag && tag !== "production") seen.add(tag);
+        if (!tag || tag === "production") return;
+        if (!cats.some((c) => catTagMatch(c, tag))) extra.add(tag);
       });
     });
-    const sorted = [...seen].sort((a, b) => {
-      const ai = a in orderMap ? orderMap[a] : Infinity;
-      const bi = b in orderMap ? orderMap[b] : Infinity;
-      if (ai === bi) return a.localeCompare(b);
-      return ai - bi;
-    });
-    return [["all", "selected"], ...sorted.map((t) => [t, t])];
+    return [["all", "selected"], ...cats.map((c) => [c, c]), ...[...extra].sort().map((t) => [t, t])];
   }, [projects, filterOrder]);
   const simple = [["projects", "works"], ["about", "about"], ["contact", "contact"]];
 
@@ -146,6 +153,37 @@ function TopBar({ page, filter, setFilter, go, projects, filterOrder }) {
   } else { // home
     center = <nav className="topbar-center"></nav>;
     right = simpleNav("topbar-right");
+  }
+
+  // Works (projects) page: same header as the landing (logo centred, About /
+  // Contact right) with the category row centred underneath. "selected" shows
+  // as "Featured", followed by a thin divider; labels are title-cased.
+  const titleCase = (t) => String(t || "").replace(/\b\w/g, (c) => c.toUpperCase());
+  if (page === "projects") {
+    return (
+      <React.Fragment>
+        <header className="topbar topbar-home topbar-projects fade">
+          <nav className="topbar-left"></nav>
+          {logo}
+          <nav className="topbar-right">
+            <button className="tf" onClick={() => go("about")}><Label text="About" /></button>
+            <button className="tf" onClick={() => go("contact")}><Label text="Contact" /></button>
+          </nav>
+          <nav className="topbar-center proj-filters">
+            {filters.map(([k, label], idx) => (
+              <React.Fragment key={k}>
+                <button className={"tf" + (filter === k ? " active" : "")} onClick={() => pick(k)}>
+                  <Label text={k === "all" ? "Featured" : titleCase(label)} />
+                </button>
+                {idx === 0 && <span className="pf-sep" aria-hidden="true"></span>}
+              </React.Fragment>
+            ))}
+          </nav>
+          {mobileNav}
+        </header>
+        {mobileMenu}
+      </React.Fragment>
+    );
   }
 
   // Landing: Works left · logo centred · About / Contact right, all full orange.

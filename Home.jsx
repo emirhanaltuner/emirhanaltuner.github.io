@@ -65,30 +65,16 @@ function Home({ go, setFilter, projects, isPublished, editing, homePinned, title
     return () => clearInterval(id);
   }, [paused, shown.length]);
 
-  // ── Custom cursor (desktop / fine pointer only) ──
-  const dotRef = React.useRef(null);
-  React.useEffect(() => {
-    const fine = window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches;
-    const dot = dotRef.current;
-    if (!fine || !dot) return;
-    const move = (e) => {
-      dot.style.transform = "translate(" + e.clientX + "px," + e.clientY + "px) translate(-50%,-50%)";
-      dot.classList.add("show");
-      const t = e.target;
-      dot.classList.toggle("on-link", !!(t && t.closest && t.closest("button, a, [role=button]")) &&
-        !(t.closest && t.closest(".home-hit")));
-    };
-    const leave = () => dot.classList.remove("show");
-    window.addEventListener("mousemove", move, { passive: true });
-    document.addEventListener("mouseleave", leave);
-    return () => { window.removeEventListener("mousemove", move); document.removeEventListener("mouseleave", leave); };
-  }, []);
-
   const current = shown[i] || shown[0];
-  // "scenography, production" → "Scenography + Production"
-  const disciplines = current ? String(current.disciplines || current.tags || "")
+  // Disciplines two per line, joined with " + ": a third one starts a new line.
+  // "exhibition design, production, communication design" →
+  //   Exhibition Design + Production
+  //   Communication Design
+  const discList = current ? String(current.disciplines || current.tags || "")
     .split(",").map((t) => t.trim()).filter(Boolean)
-    .map((t) => t.replace(/\b\w/g, (c) => c.toUpperCase())).join(" + ") : "";
+    .map((t) => t.replace(/\b\w/g, (c) => c.toUpperCase())) : [];
+  const discLines = [];
+  for (let k = 0; k < discList.length; k += 2) discLines.push(discList.slice(k, k + 2).join(" + "));
 
   return (
     <div className="home-hero fade">
@@ -125,18 +111,48 @@ function Home({ go, setFilter, projects, isPublished, editing, homePinned, title
                     onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)}
                     onClick={() => go("detail", current.id)}>
               <span className="home-ttl">{current.title}</span>
-              {disciplines && <span className="home-sub">{disciplines}</span>}
+              {discLines.length > 0 && (
+                <span className="home-sub">
+                  {discLines.map((l, k) => <span key={k} className="home-sub-line">{l}</span>)}
+                </span>
+              )}
               {current.year && <span className="home-sub home-yr">{current.year}</span>}
             </button>
           )}
         </div>
       </div>
-      {/* Portalled to <body>: the page's fade-in animation leaves a transform on
-          .home-hero, which would otherwise pin a position:fixed child to it. */}
-      {ReactDOM.createPortal(
-        <div className={"home-cursor" + (hover && !editing ? " on-img" : "")} ref={dotRef} aria-hidden="true"></div>,
-        document.body)}
     </div>
   );
 }
 window.Home = Home;
+
+
+// SiteCursor — the dot cursor, on every page (desktop / fine pointer only).
+// Orange dot; grows over links & buttons; over a picture-link (the landing image,
+// a Works row) it grows and turns white with an orange outline.
+function SiteCursor({ editing }) {
+  const dotRef = React.useRef(null);
+  React.useEffect(() => {
+    const fine = window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+    const dot = dotRef.current;
+    if (!fine || !dot) return;
+    const move = (e) => {
+      dot.style.transform = "translate(" + e.clientX + "px," + e.clientY + "px) translate(-50%,-50%)";
+      dot.classList.add("show");
+      const t = e.target && e.target.closest ? e.target : null;
+      // over the editing panel the normal pointer shows instead of the dot
+      if (t && t.closest(".twk-panel")) { dot.classList.remove("show"); return; }
+      const img = !!(t && t.closest(".home-hit, .work-row"));
+      dot.classList.toggle("on-img", img);
+      dot.classList.toggle("on-link", !img && !!(t && t.closest("button, a, [role=button]")));
+    };
+    const leave = () => dot.classList.remove("show");
+    window.addEventListener("mousemove", move, { passive: true });
+    document.addEventListener("mouseleave", leave);
+    return () => { window.removeEventListener("mousemove", move); document.removeEventListener("mouseleave", leave); };
+  }, [editing]);
+  if (editing) return null;
+  // Portalled to <body> so no page's transformed wrapper can pin it.
+  return ReactDOM.createPortal(<div className="home-cursor" ref={dotRef} aria-hidden="true"></div>, document.body);
+}
+window.SiteCursor = SiteCursor;

@@ -33,7 +33,7 @@
 
   :root{
     --bg:#f5f0eb;--orange:#e84a1a;--text-dark:#1a1a1a;--border:#e0c4b8;--peach:#f0d8cc;
-    --content-width:860px;--font:"Space Grotesk",sans-serif;--font-serif:"Zodiak",Georgia,serif;--home-ink:#2326a8;--home-ink-soft:rgba(35,38,168,.72);
+    --content-width:860px;--font:"Space Grotesk",sans-serif;--font-serif:"Zodiak",Georgia,serif;--home-ink:#2326a8;--ink-brown:#6f1d0b;--home-ink-soft:rgba(35,38,168,.72);
   }
   *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
   html{scrollbar-gutter:stable}
@@ -121,14 +121,14 @@
   /* ---- HOME (landing: one large rotating visual anchored flush to the BOTTOM of the
           screen, shown at its NATURAL ratio — never cropped or stretched. Cream space
           fills above/beside it seamlessly. Title sits on the image, bottom-left.) ---- */
-  .home-hero{padding-top:170px;padding-bottom:0;display:flex;justify-content:center;width:100%}
+  .home-hero{padding-top:150px;padding-bottom:0;display:flex;justify-content:center;width:100%}
   .home-stage{position:relative;width:calc(100% - 120px);max-width:2200px;cursor:default;
-              height:calc(100vh - 200px);min-height:460px}
+              height:calc(100vh - 150px);min-height:510px}
   /* regular-photo box: 3:2, centered, anchored to the stage bottom. Sized by HEIGHT so
      it fills the available stage but NEVER exceeds it — that keeps the 250px top gap
      intact instead of overflowing past the top of the screen. Capped at 1400px wide. */
   .home-figure{position:absolute;left:50%;bottom:0;transform:translateX(-50%);
-               height:100%;max-height:933px;width:auto;aspect-ratio:3/2;max-width:100%}
+               height:100%;max-height:983px;width:auto;aspect-ratio:3/2;max-width:100%}
   .home-figure image-slot{position:absolute;inset:0;width:100%;height:100%;display:block;
                           opacity:0;pointer-events:none;transition:opacity .7s ease}
   .home-figure image-slot.on{opacity:1;pointer-events:auto;z-index:2}
@@ -153,15 +153,22 @@
              opacity:0;pointer-events:none;transition:opacity .45s ease}
   .home-stage.is-hover .home-tint{opacity:1}
   .home-hit{position:absolute;inset:0;z-index:4;display:flex;flex-direction:column;align-items:center;
-            justify-content:center;padding:4% 6% 6%;background:none;border:0;cursor:pointer;
+            justify-content:flex-start;padding:13% 6% 0;background:none;border:0;cursor:pointer;
             color:var(--home-ink);text-align:center;font-family:var(--font-serif)}
+  /* the hover text is sized in cqw = % of the IMAGE width (not the browser window),
+     so title/subtitle keep the same proportion to the picture on every screen */
+  .home-hit{container-type:inline-size}
   .home-stage.is-drag .home-hit{pointer-events:none}
   .home-hit > span{opacity:0;transform:translateY(8px);transition:opacity .4s ease,transform .5s ease}
   .home-stage.is-hover .home-hit > span{opacity:1;transform:none}
   .home-stage.is-hover .home-hit > .home-sub{transition-delay:.06s}
-  .home-ttl{font-style:italic;font-weight:300;font-size:clamp(44px,6.6vw,128px);line-height:.98;
-            letter-spacing:.035em;max-width:16ch;margin-bottom:.9em;text-wrap:balance}
-  .home-sub{font-weight:400;font-size:clamp(18px,2.4vw,46px);line-height:1.5;color:var(--home-ink-soft)}
+  .home-ttl{font-style:italic;font-weight:300;font-size:clamp(39.6px,5.94vw,115.2px);font-size:max(24px,9.9cqw);line-height:.98;
+            letter-spacing:.035em;max-width:16ch;margin-bottom:.9em;text-wrap:balance;
+            /* fixed two-line box: a one-line title sits on the lower line, so the
+               disciplines/year below stay put from project to project */
+            height:1.96em;display:flex;align-items:flex-end;justify-content:center}
+  .home-sub{font-weight:400;font-size:clamp(16.2px,2.16vw,41.4px);font-size:max(13px,3.8cqw);line-height:1.5;color:var(--home-ink-soft)}
+  .home-sub-line{display:block}
   .home-hit:focus-visible{outline:2px solid var(--home-ink);outline-offset:4px}
   .home-hit:focus-visible > span{opacity:1;transform:none}
   /* custom dot cursor (desktop only; JS shows it on first mouse move) */
@@ -173,7 +180,11 @@
   /* over the image: grows like on links, white with an orange outline */
   .home-cursor.on-img{width:22px;height:22px;background:#fff;box-shadow:0 0 0 1.5px var(--orange)}
   @media (hover:hover) and (pointer:fine){
-    .page-home:not(.editing), .page-home:not(.editing) *{cursor:none !important}
+    .app:not(.editing), .app:not(.editing) *{cursor:none !important}
+    /* the editing panel keeps the normal mouse pointer */
+    .app:not(.editing) .twk-panel, .app:not(.editing) .twk-panel *{cursor:auto !important}
+    .app:not(.editing) .twk-panel button, .app:not(.editing) .twk-panel a,
+    .app:not(.editing) .twk-panel label, .app:not(.editing) .twk-panel [role=button]{cursor:pointer !important}
   }
   @media (hover:none), (pointer:coarse){ .home-cursor{display:none} }
   /* landing header: Works · logo (centred) · About Contact — full orange */
@@ -218,6 +229,42 @@
   .tf .tlabel > span{grid-area:1/1;white-space:nowrap}
   .tf .tlabel::after{content:attr(data-t);grid-area:1/1;font-weight:700;
                      visibility:hidden;white-space:nowrap}
+
+  /* ---- WORKS PAGE (desktop): landing-style header + Featured filter row,
+          big Zodiak titles on orange hairlines. Mobile keeps its own rules. ---- */
+  @media (min-width:1101px){
+    .topbar-projects{row-gap:30px;padding-bottom:26px}
+    .topbar-projects .proj-filters{grid-column:1 / -1;justify-self:center;gap:52px;flex-wrap:nowrap}
+    .topbar-projects .proj-filters .tf{font-size:1.05rem;color:var(--ink-brown)}
+    .topbar-projects .proj-filters .tf:hover{opacity:.6}
+    .topbar-projects .pf-sep{width:1px;height:26px;background:var(--ink-brown);opacity:.55;margin:0 -8px}
+    .page-projects .projects{padding-top:280px;padding-bottom:120px}
+    .page-projects .works2{width:1100px;border-top:1px solid var(--orange)}
+    .page-projects .work-row{grid-template-columns:minmax(0,1fr) 80px 420px;column-gap:28px;align-items:center;
+                             padding:12px 0 12px 50px;border-bottom:1px solid var(--orange)}
+    .page-projects .w-ttl{font-family:var(--font-serif);font-weight:300;font-size:clamp(34px,4.1vw,62px);
+                          line-height:1.04;letter-spacing:.005em;color:var(--ink-brown);padding:4px 0}
+    .page-projects .w-yr,.page-projects .w-tags{font-size:14px;font-weight:400;color:var(--ink-brown);opacity:.55}
+    .page-projects .w-tags{width:auto;justify-self:start}
+    .page-projects .draft-tag{font-family:var(--font)}
+    /* hover: title glides right and turns orange italic (no row fade) */
+    .page-projects .work-row:hover{opacity:1}
+    .page-projects .w-ttl{transition:transform .5s cubic-bezier(.2,.7,.2,1),color .3s ease}
+    .page-projects .work-row:hover .w-ttl{transform:translateX(34px);font-style:italic;color:var(--orange)}
+    /* the project's first image, following the cursor */
+    .work-preview{position:fixed;left:0;top:0;z-index:30;width:min(42vw,760px);aspect-ratio:3/2;
+                  pointer-events:none;will-change:transform}
+    .work-preview .wp-inner{position:absolute;inset:0;opacity:0;transform:scale(.94);
+                            transition:opacity .25s ease,transform .35s cubic-bezier(.2,.7,.2,1)}
+    .work-preview.on .wp-inner{opacity:1;transform:none}
+    .work-preview image-slot{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;
+                             transition:opacity .2s ease}
+    .work-preview image-slot.on{opacity:1}
+    .work-preview image-slot::part(frame){background:transparent}
+    .work-preview image-slot::part(ring){display:none}
+    .work-preview image-slot::part(empty){opacity:0}
+  }
+  @media (max-width:1100px), (hover:none), (pointer:coarse){ .work-preview{display:none} }
 
   /* ---- WIDE CONTENT (detail) ---- */
   .wrap-wide{max-width:1600px;margin:0 auto;padding:0 56px}
