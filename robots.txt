@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://emirhanaltuner.com/sitemap.xml

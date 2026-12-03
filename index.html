@@ -2,15 +2,38 @@
 <html lang="en">
 <head>
 <meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<base href="/" />
 <title>Emirhan Altuner</title>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet" />
+<meta name="description" content="Emirhan Altuner is an Istanbul-based exhibition designer, scenographer and researcher." />
+<link rel="canonical" href="https://emirhanaltuner.com/" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="Emirhan Altuner" />
+<meta property="og:title" content="Emirhan Altuner" />
+<meta property="og:description" content="Emirhan Altuner is an Istanbul-based exhibition designer, scenographer and researcher." />
+<meta property="og:url" content="https://emirhanaltuner.com/" />
+<meta property="og:image" content="https://emirhanaltuner.com/og/trash.jpg" />
+<meta property="og:image:width" content="1200" /><meta property="og:image:height" content="630" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<link rel="icon" href="favicon.svg" type="image/svg+xml" />
+<link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32" />
+<link rel="apple-touch-icon" href="apple-touch-icon.png" />
+<link rel="preload" href="fonts/SpaceGrotesk-Variable.woff2" as="font" type="font/woff2" crossorigin />
 <style>
-  /* Space Grotesk — loaded from Google Fonts above. (Founders Grotesk removed.) */
+  /* Fonts — self-hosted variable files in fonts/ (Fontshare, ITF Free Font License).
+     One file per family/style carries every weight:
+       Space Grotesk 300–700 (no italic) · Zodiak 100–900 + italic.
+     Use: var(--font) for Space Grotesk, var(--font-serif) for Zodiak. */
+  @font-face{font-family:"Space Grotesk";src:url("fonts/SpaceGrotesk-Variable.woff2") format("woff2");
+    font-weight:300 700;font-style:normal;font-display:swap}
+  @font-face{font-family:"Zodiak";src:url("fonts/Zodiak-Variable.woff2") format("woff2");
+    font-weight:100 900;font-style:normal;font-display:swap}
+  @font-face{font-family:"Zodiak";src:url("fonts/Zodiak-VariableItalic.woff2") format("woff2");
+    font-weight:100 900;font-style:italic;font-display:swap}
 
   :root{
     --bg:#f5f0eb;--orange:#e84a1a;--text-dark:#1a1a1a;--border:#e0c4b8;--peach:#f0d8cc;
-    --content-width:860px;--font:"Space Grotesk",sans-serif;
+    --content-width:860px;--font:"Space Grotesk",sans-serif;--font-serif:"Zodiak",Georgia,serif;--home-ink:#2326a8;--home-ink-soft:rgba(35,38,168,.72);
   }
   *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
   html{scrollbar-gutter:stable}
@@ -122,10 +145,46 @@
   .home-nav:hover{opacity:1}
   .home-nav.prev{left:10px}
   .home-nav.next{right:10px}
-  .home-cap{position:absolute;right:0;bottom:0;z-index:4;margin:0 26px 22px 0;font-size:1rem;
-            color:var(--bg);text-decoration:underline;text-underline-offset:3px;
-            letter-spacing:.005em;cursor:pointer;transition:opacity .25s ease}
-  .home-cap:hover{opacity:.6}
+  /* Hover: image goes orange (greyscale + orange "screen" = duotone: darks → orange,
+     lights stay pale) and the title block fades in. The whole image is one button. */
+  .home-figure image-slot{transition:opacity .7s ease,filter .45s ease}
+  .home-stage.is-hover .home-figure image-slot.on{filter:grayscale(1) contrast(1.05)}
+  .home-tint{position:absolute;inset:0;z-index:3;background:var(--orange);mix-blend-mode:screen;
+             opacity:0;pointer-events:none;transition:opacity .45s ease}
+  .home-stage.is-hover .home-tint{opacity:1}
+  .home-hit{position:absolute;inset:0;z-index:4;display:flex;flex-direction:column;align-items:center;
+            justify-content:center;padding:4% 6% 6%;background:none;border:0;cursor:pointer;
+            color:var(--home-ink);text-align:center;font-family:var(--font-serif)}
+  .home-stage.is-drag .home-hit{pointer-events:none}
+  .home-hit > span{opacity:0;transform:translateY(8px);transition:opacity .4s ease,transform .5s ease}
+  .home-stage.is-hover .home-hit > span{opacity:1;transform:none}
+  .home-stage.is-hover .home-hit > .home-sub{transition-delay:.06s}
+  .home-ttl{font-style:italic;font-weight:300;font-size:clamp(44px,6.6vw,128px);line-height:.98;
+            letter-spacing:.035em;max-width:16ch;margin-bottom:.9em;text-wrap:balance}
+  .home-sub{font-weight:400;font-size:clamp(18px,2.4vw,46px);line-height:1.5;color:var(--home-ink-soft)}
+  .home-hit:focus-visible{outline:2px solid var(--home-ink);outline-offset:4px}
+  .home-hit:focus-visible > span{opacity:1;transform:none}
+  /* custom dot cursor (desktop only; JS shows it on first mouse move) */
+  .home-cursor{position:fixed;left:0;top:0;z-index:99999;width:16px;height:16px;border-radius:50%;
+               background:var(--orange);pointer-events:none;opacity:0;
+               transition:opacity .2s ease,background-color .25s ease,width .2s ease,height .2s ease,box-shadow .2s ease}
+  .home-cursor.show{opacity:1}
+  .home-cursor.on-link{width:22px;height:22px}
+  /* over the image: grows like on links, white with an orange outline */
+  .home-cursor.on-img{width:22px;height:22px;background:#fff;box-shadow:0 0 0 1.5px var(--orange)}
+  @media (hover:hover) and (pointer:fine){
+    .page-home:not(.editing), .page-home:not(.editing) *{cursor:none !important}
+  }
+  @media (hover:none), (pointer:coarse){ .home-cursor{display:none} }
+  /* landing header: Works · logo (centred) · About Contact — full orange */
+  .topbar-home{padding:36px 56px 8px}
+  .topbar-home .topbar-left{justify-self:start;display:flex;align-items:center;gap:34px}
+  .topbar-home .topbar-logo{justify-self:center;width:96px;height:96px}
+  .topbar-home .tf{opacity:1;font-size:1.15rem}
+  .topbar-home .tf:hover{opacity:.6}
+  @media (prefers-reduced-motion:reduce){
+    .home-tint,.home-hit > span,.home-figure image-slot{transition:none}
+  }
   /* mobile-only minimal landing nav (centered logo + works/about/contact) — hidden on desktop */
   .home-mobile-nav{display:none}
 
@@ -140,6 +199,9 @@
   .topbar-logo:hover{opacity:.6}
   .topbar-logo image-slot{width:100%;height:100%;display:block}
   .topbar-logo image-slot::part(frame){background:transparent}
+  /* inline SVG logo — colour via currentColor */
+  .site-logo{display:block;width:100%;height:100%;color:var(--orange)}
+  .hm-logo .site-logo{width:88px;height:88px}
   .topbar-center{justify-self:center;display:flex;align-items:center;gap:35px;
                  flex-wrap:wrap;justify-content:center}
   .topbar-right{justify-self:end;display:flex;align-items:center;gap:34px}
@@ -313,27 +375,19 @@
   .grid-mobile .grid-block image-slot{width:100%;display:block;height:100%}
   .grid-mobile .gb-text{font-size:15px !important;line-height:1.72}
 
-  /* On TABLETS in portrait (iPad etc.) the single column is wide, so full-bleed
-     content feels oversized. Give generous side margins that echo the desktop
-     proportions (desktop works text area is 1100/1400 ≈ 10% margins each side;
-     about reads as a centered ~60% column). Phones (<=700px) keep their snug
-     padding. */
+  /* On TABLETS in portrait (iPad etc.) the single column is wide. Breathing room
+     comes from insetting the CONTAINER (works list, about column, detail column)
+     — NOT from overriding image widths, so your per-image W1–W5 setting stays in
+     full control on every screen. Phones (<=700px) keep their snug padding. */
   @media(min-width:701px) and (max-width:1100px){
-    .grid-mobile .grid-block.img,
-    .grid-mobile .grid-block.vid{width:80% !important;align-self:center !important}
     /* Works list: ~10% breathing room each side (matches desktop ledger ratio). */
     .projects{padding-left:10% !important;padding-right:10% !important}
-    /* About / contact: content reads as a centered ~60% column. Images fill that
-       column (overriding the 80% rule above, since the column is already inset). */
+    /* About / contact: content reads as a centered ~60% column. */
     .page-about .detail-wide,.page-contact .detail-wide{max-width:60%;margin-left:auto;margin-right:auto}
-    .page-about .grid-mobile .grid-block.img,.page-about .grid-mobile .grid-block.vid,
-    .page-contact .grid-mobile .grid-block.img,.page-contact .grid-mobile .grid-block.vid{width:100% !important}
-    /* Project detail: inset the WHOLE column 10% each side so the header (title,
-       year, meta) and all text line up with the images at a uniform 10% margin.
-       Images then fill the inset column (overriding the 80% rule above). */
+    /* Project detail: inset the whole column 10% each side so the header (title,
+       year, meta) and all text line up at a uniform 10% margin. Images inside
+       still follow your W1–W5 (default full = fill the column). */
     .page-detail .detail-wide{padding-left:10%;padding-right:10%}
-    .page-detail .grid-mobile .grid-block.img,
-    .page-detail .grid-mobile .grid-block.vid{width:100% !important}
   }
 
   /* ---- MOBILE HAMBURGER MENU (shown < 1100px) ---- */
@@ -609,6 +663,7 @@
 
   <script src="image-slot.js?v=5"></script>
 
+  <script type="text/babel" src="Logo.jsx"></script>
   <script type="text/babel" src="Header.jsx"></script>
   <script type="text/babel" src="TopBar.jsx"></script>
   <script type="text/babel" src="Home.jsx"></script>

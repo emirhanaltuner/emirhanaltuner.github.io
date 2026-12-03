@@ -1,10 +1,10 @@
 // Home — landing page. ONE large project visual anchored flush to the BOTTOM of the
-// screen (content begins 250px from the top), horizontally centered, cross-fading
-// through the projects on a timer. Each image shows at its NATURAL ratio via
-// fit="contain" (no crop/stretch); cream fills around it seamlessly. The title is
-// pinned to the IMAGE's actual bottom-right edge (not the box), in orange, underlined,
-// and clickable. Rotation runs continuously and only pauses while a file is dragged
-// over the stage, so drops land on the slot you intend.
+// screen, horizontally centered, cross-fading through the pinned projects on a timer.
+// No text sits on the images. HOVER an image: it turns orange (duotone) and the
+// project's title (Zodiak italic), disciplines and year appear over it in blue; the
+// whole image is then one link to the project. Rotation keeps going while hovered;
+// it pauses only while a file is dragged over the stage, so drops land on the right slot.
+// A custom dot cursor follows the mouse on desktop: orange, white over the image.
 //
 // ── Visuals ──
 // Projects with a file in images/<id>.webp show it by default; DRAG a new image onto
@@ -34,7 +34,7 @@ const HOME_RATIOS = {
   "one-and-many": 1920 / 1084,
   "little-did-they-know": 1920 / 1280,
 };
-const ROTATE_MS = 5000; // image changes every 5 seconds
+const ROTATE_MS = 3000; // image changes every 3 seconds
 
 function Home({ go, setFilter, projects, isPublished, editing, homePinned, titleColors }) {
   // Landing shows pinned projects in author-defined order.
@@ -46,16 +46,49 @@ function Home({ go, setFilter, projects, isPublished, editing, homePinned, title
     .filter(Boolean)
     .filter((p) => editing || (isPublished ? isPublished(p) : true));
   const [i, setI] = React.useState(0);
-  const [paused, setPaused] = React.useState(false);
+  const [paused, setPaused] = React.useState(false);   // file dragged over the stage
+  const [hover, setHover] = React.useState(false);     // mouse over the image
   const stageRef = React.useRef(null);
+  const dragDepth = React.useRef(0);
+  // Safety net: any drop / drag end anywhere un-pauses the rotation.
+  React.useEffect(() => {
+    const reset = () => { dragDepth.current = 0; setPaused(false); };
+    window.addEventListener("drop", reset); window.addEventListener("dragend", reset);
+    return () => { window.removeEventListener("drop", reset); window.removeEventListener("dragend", reset); };
+  }, []);
 
   React.useEffect(() => {
-    if (paused) return;
+    // Keeps rotating while hovered too (the title block follows the image);
+    // only a file dragged over the stage pauses it.
+    if (paused || !shown.length) return;
     const id = setInterval(() => setI((n) => (n + 1) % shown.length), ROTATE_MS);
     return () => clearInterval(id);
   }, [paused, shown.length]);
 
+  // ── Custom cursor (desktop / fine pointer only) ──
+  const dotRef = React.useRef(null);
+  React.useEffect(() => {
+    const fine = window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+    const dot = dotRef.current;
+    if (!fine || !dot) return;
+    const move = (e) => {
+      dot.style.transform = "translate(" + e.clientX + "px," + e.clientY + "px) translate(-50%,-50%)";
+      dot.classList.add("show");
+      const t = e.target;
+      dot.classList.toggle("on-link", !!(t && t.closest && t.closest("button, a, [role=button]")) &&
+        !(t.closest && t.closest(".home-hit")));
+    };
+    const leave = () => dot.classList.remove("show");
+    window.addEventListener("mousemove", move, { passive: true });
+    document.addEventListener("mouseleave", leave);
+    return () => { window.removeEventListener("mousemove", move); document.removeEventListener("mouseleave", leave); };
+  }, []);
+
   const current = shown[i] || shown[0];
+  // "scenography, production" → "Scenography + Production"
+  const disciplines = current ? String(current.disciplines || current.tags || "")
+    .split(",").map((t) => t.trim()).filter(Boolean)
+    .map((t) => t.replace(/\b\w/g, (c) => c.toUpperCase())).join(" + ") : "";
 
   return (
     <div className="home-hero fade">
@@ -63,7 +96,7 @@ function Home({ go, setFilter, projects, isPublished, editing, homePinned, title
           below, on flat cream (no image). Hidden on desktop via CSS. */}
       <nav className="home-mobile-nav">
         <button className="hm-logo" onClick={() => go("home")} aria-label="home">
-          <image-slot id="home-logo" shape="rect" data-store="home" style={{ pointerEvents: "none" }}></image-slot>
+          <SiteLogo />
         </button>
         <div className="hm-links">
           <button className="hm-link" onClick={() => { if (setFilter) setFilter("all"); go("projects"); }}>works</button>
@@ -71,10 +104,10 @@ function Home({ go, setFilter, projects, isPublished, editing, homePinned, title
           <button className="hm-link" onClick={() => go("contact")}>contact</button>
         </div>
       </nav>
-      <div className="home-stage" ref={stageRef}
-           onDragEnter={() => setPaused(true)}
-           onDragLeave={(e) => { if (e.target === e.currentTarget) setPaused(false); }}
-           onDrop={() => setPaused(false)}>
+      <div className={"home-stage" + (hover && !editing && !paused ? " is-hover" : "") + (paused ? " is-drag" : "")} ref={stageRef}
+           onDragEnter={() => { dragDepth.current++; setPaused(true); }}
+           onDragLeave={() => { dragDepth.current = Math.max(0, dragDepth.current - 1); if (!dragDepth.current) setPaused(false); }}
+           onDrop={() => { dragDepth.current = 0; setPaused(false); }}>
         <div className="home-figure">
           {shown.map((p, idx) => {
             const src = HOME_IMAGES[p.id];
@@ -85,9 +118,24 @@ function Home({ go, setFilter, projects, isPublished, editing, homePinned, title
                           placeholder={"drop image — " + p.title}></image-slot>
             );
           })}
-          <span className="home-cap" style={(titleColors && titleColors[current.id]) ? { color: titleColors[current.id] } : undefined} onClick={() => go("detail", current.id)}>{current.title}</span>
+          <div className="home-tint" aria-hidden="true"></div>
+          {current && !editing && (
+            <button type="button" className="home-hit"
+                    aria-label={"Open " + current.title}
+                    onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)}
+                    onClick={() => go("detail", current.id)}>
+              <span className="home-ttl">{current.title}</span>
+              {disciplines && <span className="home-sub">{disciplines}</span>}
+              {current.year && <span className="home-sub home-yr">{current.year}</span>}
+            </button>
+          )}
         </div>
       </div>
+      {/* Portalled to <body>: the page's fade-in animation leaves a transform on
+          .home-hero, which would otherwise pin a position:fixed child to it. */}
+      {ReactDOM.createPortal(
+        <div className={"home-cursor" + (hover && !editing ? " on-img" : "")} ref={dotRef} aria-hidden="true"></div>,
+        document.body)}
     </div>
   );
 }

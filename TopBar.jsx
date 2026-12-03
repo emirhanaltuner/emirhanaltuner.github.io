@@ -100,7 +100,7 @@ function TopBar({ page, filter, setFilter, go, projects, filterOrder }) {
 
   const logo = (
     <button className="topbar-logo" onClick={() => go("home")} aria-label="home">
-      <image-slot id="home-logo" shape="rect" data-store="home" style={{ pointerEvents: "none" }}></image-slot>
+      <SiteLogo />
     </button>
   );
 
@@ -146,6 +146,26 @@ function TopBar({ page, filter, setFilter, go, projects, filterOrder }) {
   } else { // home
     center = <nav className="topbar-center"></nav>;
     right = simpleNav("topbar-right");
+  }
+
+  // Landing: Works left · logo centred · About / Contact right, all full orange.
+  if (mode === "home") {
+    return (
+      <React.Fragment>
+        <header className="topbar topbar-home fade">
+          <nav className="topbar-left">
+            <button className="tf" onClick={goProjects}><Label text="Works" /></button>
+          </nav>
+          {logo}
+          <nav className="topbar-right">
+            <button className="tf" onClick={() => go("about")}><Label text="About" /></button>
+            <button className="tf" onClick={() => go("contact")}><Label text="Contact" /></button>
+          </nav>
+          {mobileNav}
+        </header>
+        {mobileMenu}
+      </React.Fragment>
+    );
   }
 
   return (

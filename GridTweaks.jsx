@@ -290,36 +290,22 @@ function GridTweaks({ page, t, setTweak, selected, actions, copied, projectSelec
   const onDetail = page === "detail";
   const onGrid = page === "detail" || page === "about" || page === "contact";
   const [showNewProjectModal, setShowNewProjectModal] = React.useState(false);
-  const [exported, setExported] = React.useState(false);
-  const [textExported, setTextExported] = React.useState(false);
   const fileInputRef = React.useRef(null);
   const uploadTargetRef = React.useRef(null);
 
-  // GitHub save state
-  const [ghToken, setGhToken] = React.useState(() => actions.ghSettings ? actions.ghSettings.getToken() : '');
-  const [tokenInput, setTokenInput] = React.useState('');
-  const [saveStatus, setSaveStatus] = React.useState(''); // '', 'saving', 'done', 'error:...'
-  const [includeImages, setIncludeImages] = React.useState(false);
-  const [showTokenSetup, setShowTokenSetup] = React.useState(false);
-
-  const handleSave = async () => {
-    setSaveStatus('saving');
-    await actions.ghSave(includeImages, (s) => setSaveStatus(s));
-  };
-  const handleSaveToken = () => {
-    actions.ghSettings.setToken(tokenInput);
-    setGhToken(tokenInput);
-    setTokenInput('');
-    setShowTokenSetup(false);
-  };
-
-  const handleExport = () => {
-    if (actions.exportContent) actions.exportContent();
-    setExported(true); setTimeout(() => setExported(false), 2200);
-  };
-  const handleTextExport = () => {
-    if (actions.exportTextOnly) actions.exportTextOnly();
-    setTextExported(true); setTimeout(() => setTextExported(false), 2200);
+  // "Download update" state
+  const [withPreviews, setWithPreviews] = React.useState(false);
+  const [exportStatus, setExportStatus] = React.useState(''); // '', progress text, 'done:…', 'error:…'
+  const busy = exportStatus !== '' && !exportStatus.startsWith('done') && !exportStatus.startsWith('error');
+  const handleExport = async () => {
+    if (busy || !actions.exportUpdate) return;
+    setExportStatus('Preparing…');
+    try {
+      const r = await actions.exportUpdate(withPreviews, (t) => setExportStatus(t));
+      setExportStatus('done:' + r.files + ' files' + (r.images ? ' · ' + r.images + ' new/changed image' + (r.images > 1 ? 's' : '') : ''));
+    } catch (e) {
+      setExportStatus('error:' + ((e && e.message) || e));
+    }
   };
 
   // Trigger file picker for a specific project's home slot
@@ -372,28 +358,28 @@ function GridTweaks({ page, t, setTweak, selected, actions, copied, projectSelec
 
       <TweakSection label="Publish to web" />
 
-      {/* ── Step-by-step manual publish (always works) ── */}
+      {/* ── Publish: download one zip, drag its contents onto GitHub ── */}
       <div style={{ display:'flex', flexDirection:'column', gap:8 }}>
 
-        {/* Step 1 */}
-        <div style={{ fontSize:10.5, fontWeight:600, opacity:0.55, letterSpacing:'0.04em', textTransform:'uppercase' }}>Step 1 — Download</div>
-        <TweakButton
-          label={exported ? '✓ Files downloaded' : '⬇ Download files for GitHub'}
-          onClick={handleExport}
-        />
-        <div style={{ fontSize:10, opacity:0.5, lineHeight:1.6 }}>
-          Downloads <strong>2 files</strong>: content + images (~12 MB, ~15 s).
+        <div style={{ fontSize:10.5, fontWeight:600, opacity:0.55, letterSpacing:'0.04em', textTransform:'uppercase' }}>Step 1 — Download update</div>
+        <label style={{ fontSize:11, display:'flex', alignItems:'center', gap:5, cursor:'pointer' }}>
+          <input type="checkbox" checked={withPreviews} onChange={e => setWithPreviews(e.target.checked)} style={{ margin:0 }} />
+          Include link-preview pictures
+        </label>
+        <div style={{ fontSize:10, opacity:0.5, lineHeight:1.6, marginTop:-4 }}>
+          Tick after adding a project or changing a project's first image.
         </div>
         <TweakButton
-          label={textExported ? '✓ Text downloaded' : '⬇ Download text only'}
-          secondary
-          onClick={handleTextExport}
+          label={busy ? '⏳ ' + exportStatus : exportStatus.startsWith('done') ? '✓ Downloaded' : '⬇ Download update (.zip)'}
+          onClick={busy ? undefined : handleExport}
         />
-        <div style={{ fontSize:10, opacity:0.5, lineHeight:1.6 }}>
-          Just content — use this when you only changed text, headers, or layout (no images).
-        </div>
+        {exportStatus.startsWith('done') && (
+          <div style={{ fontSize:10, opacity:0.6, lineHeight:1.6 }}>{exportStatus.slice(5)}</div>
+        )}
+        {exportStatus.startsWith('error') && (
+          <div style={{ fontSize:10, color:'#c0392b', lineHeight:1.5 }}>{exportStatus.slice(6)}</div>
+        )}
 
-        {/* Step 2 */}
         <div style={{ fontSize:10.5, fontWeight:600, opacity:0.55, letterSpacing:'0.04em', textTransform:'uppercase', marginTop:4 }}>Step 2 — Upload to GitHub</div>
         <a
           href="https://github.com/emirhanaltuner/emirhanaltuner.github.io/upload/main"
@@ -408,60 +394,8 @@ function GridTweaks({ page, t, setTweak, selected, actions, copied, projectSelec
           Open GitHub upload page ↗
         </a>
         <div style={{ fontSize:10, opacity:0.5, lineHeight:1.6 }}>
-          Drag both downloaded files onto that page → <strong>Commit changes</strong>. Site updates in ~1 min.
+          Unzip the download, open the folder, select <strong>everything inside</strong> (⌘A) and drag it onto that page → <strong>Commit changes</strong>. Site updates in ~1–2 min.
         </div>
-
-        {/* Divider */}
-        <div style={{ borderTop:'1px solid #e0c4b8', margin:'6px 0' }} />
-
-        {/* Advanced: direct API save */}
-        <div style={{ fontSize:10.5, fontWeight:600, opacity:0.55, letterSpacing:'0.04em', textTransform:'uppercase' }}>Quick save (direct API)</div>
-        {!ghToken || showTokenSetup ? (
-          <div style={{ display:'flex', flexDirection:'column', gap:6 }}>
-            <div style={{ fontSize:10, opacity:0.5, lineHeight:1.5 }}>
-              {!ghToken ? 'Paste a GitHub token to try saving directly:' : 'Update your GitHub token:'}
-            </div>
-            <input type="password" placeholder="ghp_xxxxxxxxxxxx"
-                   value={tokenInput} onChange={e => setTokenInput(e.target.value)}
-                   onKeyDown={e => e.key === 'Enter' && tokenInput && handleSaveToken()}
-                   style={{ fontSize:11, padding:'5px 8px', border:'1px solid #e0c4b8',
-                            borderRadius:5, fontFamily:'inherit', outline:'none',
-                            background:'rgba(255,255,255,0.6)' }} />
-            <div style={{ fontSize:10, opacity:0.4, lineHeight:1.5 }}>
-              github.com → Settings → Developer settings → Personal access tokens → Tokens (classic) → Generate new → tick <strong>repo</strong>
-            </div>
-            <div style={{ display:'flex', gap:6 }}>
-              <TweakButton label="Save token" onClick={handleSaveToken} />
-              {ghToken && <TweakButton label="Cancel" secondary onClick={() => setShowTokenSetup(false)} />}
-            </div>
-          </div>
-        ) : (
-          <div style={{ display:'flex', flexDirection:'column', gap:6 }}>
-            <div style={{ display:'flex', alignItems:'center', gap:6 }}>
-              <label style={{ fontSize:11, display:'flex', alignItems:'center', gap:4, cursor:'pointer', flex:1 }}>
-                <input type="checkbox" checked={includeImages}
-                       onChange={e => setIncludeImages(e.target.checked)}
-                       style={{ margin:0 }} />
-                Include images
-              </label>
-              <button onClick={() => { setShowTokenSetup(true); setTokenInput(''); }}
-                style={{ fontSize:9.5, opacity:0.45, background:'none', border:'none',
-                         cursor:'pointer', fontFamily:'inherit', padding:0 }}>change token</button>
-            </div>
-            <TweakButton
-              label={
-                saveStatus === 'saving' ? '⏳ Saving…' :
-                saveStatus === 'done'   ? '✓ Saved' :
-                saveStatus.startsWith('error') ? '⚠️ Error — use Step 1↑' :
-                'Save to GitHub'
-              }
-              onClick={saveStatus === 'saving' ? undefined : handleSave}
-            />
-            {saveStatus.startsWith('error') && (
-              <div style={{ fontSize:10, color:'#c0392b', lineHeight:1.5 }}>{saveStatus.slice(6)}</div>
-            )}
-          </div>
-        )}
       </div>
 
       <TweakSection label="Homepage" />

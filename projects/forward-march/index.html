@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<base href="/" />
+<title>Forward, March! — Emirhan Altuner</title>
+<meta name="description" content="Developed through an ongoing collaboration since 2012, Forward, March! by Maria Andersson and Nancy Atakan examines the influence of Swedish physical culture on Turkey’s modernization process in the…" />
+<link rel="canonical" href="https://emirhanaltuner.com/projects/forward-march/" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="Emirhan Altuner" />
+<meta property="og:title" content="Forward, March! — Emirhan Altuner" />
+<meta property="og:description" content="Developed through an ongoing collaboration since 2012, Forward, March! by Maria Andersson and Nancy Atakan examines the influence of Swedish physical culture on Turkey’s modernization process in the…" />
+<meta property="og:url" content="https://emirhanaltuner.com/projects/forward-march/" />
+<meta property="og:image" content="https://emirhanaltuner.com/og/forward-march.jpg" />
+<meta property="og:image:width" content="1200" /><meta property="og:image:height" content="630" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<link rel="icon" href="favicon.svg" type="image/svg+xml" />
+<link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32" />
+<link rel="apple-touch-icon" href="apple-touch-icon.png" />
+<link rel="preload" href="fonts/SpaceGrotesk-Variable.woff2" as="font" type="font/woff2" crossorigin />
+<style>
+  /* Fonts — self-hosted variable files in fonts/ (Fontshare, ITF Free Font License).
+     One file per family/style carries every weight:
+       Space Grotesk 300–700 (no italic) · Zodiak 100–900 + italic.
+     Use: var(--font) for Space Grotesk, var(--font-serif) for Zodiak. */
+  @font-face{font-family:"Space Grotesk";src:url("fonts/SpaceGrotesk-Variable.woff2") format("woff2");
+    font-weight:300 700;font-style:normal;font-display:swap}
+  @font-face{font-family:"Zodiak";src:url("fonts/Zodiak-Variable.woff2") format("woff2");
+    font-weight:100 900;font-style:normal;font-display:swap}
+  @font-face{font-family:"Zodiak";src:url("fonts/Zodiak-VariableItalic.woff2") format("woff2");
+    font-weight:100 900;font-style:italic;font-display:swap}
+
+  :root{
+    --bg:#f5f0eb;--orange:#e84a1a;--text-dark:#1a1a1a;--border:#e0c4b8;--peach:#f0d8cc;
+    --content-width:860px;--font:"Space Grotesk",sans-serif;--font-serif:"Zodiak",Georgia,serif;--home-ink:#2326a8;--home-ink-soft:rgba(35,38,168,.72);
+  }
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  html{scrollbar-gutter:stable}
+  body{background:var(--bg);font-family:var(--font);color:var(--orange);min-height:100vh;-webkit-font-smoothing:antialiased}
+  button{font-family:inherit;background:none;border:none;cursor:pointer;color:inherit}
+  .wrap{max-width:var(--content-width);margin:0 auto;padding:0 24px}
+
+  /* ---- HEADER ---- */
+  .hdr{padding:28px 0}
+  .hdr-inner{display:flex;align-items:center;position:relative}
+  .logo{width:64px;height:64px;border-radius:50%;background:var(--peach);border:1.5px solid var(--border);
+        display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:opacity .15s ease}
+  .logo:hover{opacity:.6}
+  .logo span{font-weight:700;font-size:20px;color:var(--orange);letter-spacing:-.02em}
+  .hdr-nav{position:absolute;left:50%;transform:translateX(-50%);display:flex;gap:48px}
+  .navlink{font-size:1rem;color:var(--orange);text-decoration:none;cursor:pointer;transition:opacity .15s ease}
+  .navlink:hover{opacity:.6}
+  .navlink.active{text-decoration:underline;text-underline-offset:3px}
+
+  /* ---- HOME ---- */
+  .home{display:flex;flex-direction:column;align-items:center;padding-top:48px}
+  .home-logo{width:110px;height:110px;border-radius:50%;background:var(--peach);border:1.5px solid var(--border);
+             display:flex;align-items:center;justify-content:center;margin-bottom:28px;transition:opacity .15s ease}
+  .home-logo:hover{opacity:.6}
+  .home-logo span{font-weight:700;font-size:32px;color:var(--orange);letter-spacing:-.02em}
+  .home-nav{display:flex;gap:48px;margin-bottom:36px}
+  .hn{font-size:1rem;color:var(--orange);text-decoration:none;cursor:pointer;padding:3px 10px;transition:opacity .15s ease}
+  .hn:hover{opacity:.6}
+  .hn.active{border:1.5px solid var(--orange)}
+  .home-box{width:100%;max-width:var(--content-width);border:1.5px solid var(--orange);border-radius:14px;min-height:460px;margin:0 24px}
+
+  /* ---- PROJECTS ---- */
+  .filter-bar{display:flex;align-items:baseline;gap:40px;padding:28px 0 14px;border-bottom:1px solid var(--border);flex-wrap:wrap}
+  .filt{font-weight:400;font-size:.95rem;color:var(--orange);opacity:.55;letter-spacing:.01em;transition:opacity .15s ease}
+  .filt:hover{opacity:1}
+  .filt.active{font-weight:700;opacity:1}
+  .works{width:100%;border-collapse:collapse}
+  .works tr{border-bottom:1px solid var(--border);cursor:pointer;transition:opacity .12s ease}
+  .works tr:hover{opacity:.6}
+  .works td{padding:15px 0;font-weight:700;font-size:.95rem;color:var(--orange)}
+  .works td.ttl{width:42%;padding-left:80px}
+  .works td.yr{width:100px;font-weight:100}
+
+  /* ---- DETAIL ---- */
+  .back{font-weight:400;font-size:.9rem;color:var(--orange);opacity:.6;padding:28px 0 0;display:block;transition:opacity .15s ease}
+  .back:hover{opacity:1}
+  .detail-title{font-weight:700;font-size:2.5rem;color:var(--text-dark);margin:32px 0 16px;line-height:1.1;letter-spacing:-.01em}
+  .detail-meta{display:flex;align-items:center;gap:14px;font-weight:700;font-size:.95rem;color:var(--text-dark);margin-bottom:14px;flex-wrap:wrap}
+  .detail-meta .sep{color:var(--border)}
+  .detail-meta .disc{font-weight:400}
+  .detail-meta .loc{font-weight:700}
+  .detail-meta .loc-venue{letter-spacing:.02em}
+  .detail-meta .loc-dot{padding:0 .12em}
+  .detail-links{display:flex;gap:20px;margin-bottom:32px}
+  .dlink{font-weight:400;font-size:.88rem;color:var(--orange);opacity:.55;text-decoration:none;cursor:pointer;transition:opacity .15s ease}
+  .dlink:hover{opacity:1}
+  .detail-body{display:grid;grid-template-columns:1fr 1fr;gap:36px;align-items:start;margin-bottom:28px}
+  .detail-image{background:var(--peach);border-radius:8px;aspect-ratio:4/3}
+  .detail-text{font-weight:700;font-size:1rem;line-height:1.7;color:var(--text-dark)}
+  .detail-text em{font-style:italic}
+  .detail-image-wide{border:1.5px solid var(--border);border-radius:10px;width:100%;aspect-ratio:16/6;margin-bottom:60px}
+
+  /* ---- INFO (about / contact) — centered column on the page, starts at 250px ---- */
+  .info{width:1400px;max-width:calc(100% - 112px);margin:0 auto;padding:220px 0 120px;
+        display:flex;flex-direction:column;align-items:center}
+  .info-h{font-weight:700;font-size:1.4rem;color:var(--text-dark);margin-bottom:24px;text-align:center}
+  .info p{font-weight:400;font-size:1rem;line-height:1.8;color:var(--text-dark);
+          margin-bottom:16px;max-width:520px;text-align:center}
+  .info a{color:var(--orange);text-decoration:underline;text-underline-offset:2px}
+  .bio-link{cursor:pointer}
+  .bio-link em{font-style:italic}
+
+  /* ---- AWARDS (About page) ---- */
+  .awards{width:100%;max-width:520px;margin-top:52px}
+  .awards-h{font-weight:700;font-size:.78rem;letter-spacing:.12em;text-transform:uppercase;
+            color:var(--text-dark);margin-bottom:26px;text-align:left}
+  .award{margin-bottom:24px;text-align:left}
+  .award:last-child{margin-bottom:0}
+  .award-meta{font-weight:700;font-size:1rem;line-height:1.5;color:var(--text-dark)}
+  .award-meta .sep{color:var(--border);margin:0 9px}
+  .award-desc{font-weight:400;font-size:1rem;line-height:1.7;color:var(--text-dark);
+              opacity:.8;margin-top:5px}
+  .award-desc em{font-style:italic}
+
+  /* ---- HOME (landing: one large rotating visual anchored flush to the BOTTOM of the
+          screen, shown at its NATURAL ratio — never cropped or stretched. Cream space
+          fills above/beside it seamlessly. Title sits on the image, bottom-left.) ---- */
+  .home-hero{padding-top:170px;padding-bottom:0;display:flex;justify-content:center;width:100%}
+  .home-stage{position:relative;width:calc(100% - 120px);max-width:2200px;cursor:default;
+              height:calc(100vh - 200px);min-height:460px}
+  /* regular-photo box: 3:2, centered, anchored to the stage bottom. Sized by HEIGHT so
+     it fills the available stage but NEVER exceeds it — that keeps the 250px top gap
+     intact instead of overflowing past the top of the screen. Capped at 1400px wide. */
+  .home-figure{position:absolute;left:50%;bottom:0;transform:translateX(-50%);
+               height:100%;max-height:933px;width:auto;aspect-ratio:3/2;max-width:100%}
+  .home-figure image-slot{position:absolute;inset:0;width:100%;height:100%;display:block;
+                          opacity:0;pointer-events:none;transition:opacity .7s ease}
+  .home-figure image-slot.on{opacity:1;pointer-events:auto;z-index:2}
+  /* empty (image-less) slots blend fully into the cream — no grey fill, no dashed ring,
+     no prompt. Drag-and-drop still works anywhere on the stage; a drag shows feedback. */
+  .home-figure image-slot::part(frame){background:transparent}
+  .home-figure image-slot::part(ring){display:none}
+  .home-figure image-slot::part(empty){opacity:0}
+  /* subtle prev/next — only on hover; lets you jump to any project to fill it */
+  .home-nav{position:absolute;top:50%;transform:translateY(-50%);z-index:3;
+            font-size:2.4rem;line-height:1;color:var(--orange);opacity:0;padding:14px;
+            background:none;transition:opacity .15s ease}
+  .home-stage:hover .home-nav{opacity:.5}
+  .home-nav:hover{opacity:1}
+  .home-nav.prev{left:10px}
+  .home-nav.next{right:10px}
+  /* Hover: image goes orange (greyscale + orange "screen" = duotone: darks → orange,
+     lights stay pale) and the title block fades in. The whole image is one button. */
+  .home-figure image-slot{transition:opacity .7s ease,filter .45s ease}
+  .home-stage.is-hover .home-figure image-slot.on{filter:grayscale(1) contrast(1.05)}
+  .home-tint{position:absolute;inset:0;z-index:3;background:var(--orange);mix-blend-mode:screen;
+             opacity:0;pointer-events:none;transition:opacity .45s ease}
+  .home-stage.is-hover .home-tint{opacity:1}
+  .home-hit{position:absolute;inset:0;z-index:4;display:flex;flex-direction:column;align-items:center;
+            justify-content:center;padding:4% 6% 6%;background:none;border:0;cursor:pointer;
+            color:var(--home-ink);text-align:center;font-family:var(--font-serif)}
+  .home-stage.is-drag .home-hit{pointer-events:none}
+  .home-hit > span{opacity:0;transform:translateY(8px);transition:opacity .4s ease,transform .5s ease}
+  .home-stage.is-hover .home-hit > span{opacity:1;transform:none}
+  .home-stage.is-hover .home-hit > .home-sub{transition-delay:.06s}
+  .home-ttl{font-style:italic;font-weight:300;font-size:clamp(44px,6.6vw,128px);line-height:.98;
+            letter-spacing:.035em;max-width:16ch;margin-bottom:.9em;text-wrap:balance}
+  .home-sub{font-weight:400;font-size:clamp(18px,2.4vw,46px);line-height:1.5;color:var(--home-ink-soft)}
+  .home-hit:focus-visible{outline:2px solid var(--home-ink);outline-offset:4px}
+  .home-hit:focus-visible > span{opacity:1;transform:none}
+  /* custom dot cursor (desktop only; JS shows it on first mouse move) */
+  .home-cursor{position:fixed;left:0;top:0;z-index:99999;width:16px;height:16px;border-radius:50%;
+               background:var(--orange);pointer-events:none;opacity:0;
+               transition:opacity .2s ease,background-color .25s ease,width .2s ease,height .2s ease,box-shadow .2s ease}
+  .home-cursor.show{opacity:1}
+  .home-cursor.on-link{width:22px;height:22px}
+  /* over the image: grows like on links, white with an orange outline */
+  .home-cursor.on-img{width:22px;height:22px;background:#fff;box-shadow:0 0 0 1.5px var(--orange)}
+  @media (hover:hover) and (pointer:fine){
+    .page-home:not(.editing), .page-home:not(.editing) *{cursor:none !important}
+  }
+  @media (hover:none), (pointer:coarse){ .home-cursor{display:none} }
+  /* landing header: Works · logo (centred) · About Contact — full orange */
+  .topbar-home{padding:36px 56px 8px}
+  .topbar-home .topbar-left{justify-self:start;display:flex;align-items:center;gap:34px}
+  .topbar-home .topbar-logo{justify-self:center;width:96px;height:96px}
+  .topbar-home .tf{opacity:1;font-size:1.15rem}
+  .topbar-home .tf:hover{opacity:.6}
+  @media (prefers-reduced-motion:reduce){
+    .home-tint,.home-hit > span,.home-figure image-slot{transition:none}
+  }
+  /* mobile-only minimal landing nav (centered logo + works/about/contact) — hidden on desktop */
+  .home-mobile-nav{display:none}
+
+  /* ---- HEADER (all pages; absolute over the top band so content begins at a fixed offset) ---- */
+  .app{position:relative;min-height:100vh}
+  .topbar{position:fixed;top:0;left:0;right:0;z-index:20;
+          display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:24px;
+          padding:5px 56px;width:100%;background:var(--bg)}
+  .topbar.scrolled{border-bottom:1px solid var(--border)}
+  .topbar-logo{width:64px;height:64px;padding:0;background:none;cursor:pointer;
+               justify-self:start;transition:opacity .15s ease}
+  .topbar-logo:hover{opacity:.6}
+  .topbar-logo image-slot{width:100%;height:100%;display:block}
+  .topbar-logo image-slot::part(frame){background:transparent}
+  /* inline SVG logo — colour via currentColor */
+  .site-logo{display:block;width:100%;height:100%;color:var(--orange)}
+  .hm-logo .site-logo{width:88px;height:88px}
+  .topbar-center{justify-self:center;display:flex;align-items:center;gap:35px;
+                 flex-wrap:wrap;justify-content:center}
+  .topbar-right{justify-self:end;display:flex;align-items:center;gap:34px}
+  .tf{position:relative;display:inline-flex;align-items:center;line-height:1.15;
+      font-size:1rem;color:var(--orange);opacity:.55;letter-spacing:.01em;cursor:pointer;
+      background:none;border:0;font-family:inherit;text-decoration:none;transition:opacity .15s ease}
+  .tf:hover{opacity:1}
+  .tf.active{opacity:1;font-weight:700}
+  .tf .caret{position:absolute;top:100%;left:50%;transform:translateX(-50%);
+             margin-top:2px;font-size:.85rem;line-height:1;transition:transform .15s ease}
+  .tf .caret.caret-up{transform:translateX(-50%) translateY(7px) rotate(180deg)}
+  /* reserve the BOLD width at all weights so the active state never shifts siblings */
+  .tf .tlabel{display:inline-grid;align-items:center}
+  .tf .tlabel > span{grid-area:1/1;white-space:nowrap}
+  .tf .tlabel::after{content:attr(data-t);grid-area:1/1;font-weight:700;
+                     visibility:hidden;white-space:nowrap}
+
+  /* ---- WIDE CONTENT (detail) ---- */
+  .wrap-wide{max-width:1600px;margin:0 auto;padding:0 56px}
+
+  /* ---- PROJECTS (works table: 1400 frame, 1100 text area) ---- */
+  .projects{width:1400px;max-width:calc(100% - 112px);margin:0 auto;padding-top:220px}
+  .works2{width:1100px;max-width:100%;margin:0 auto;border-top:1px solid var(--border)}
+  .work-row{display:grid;grid-template-columns:340px 90px 1fr;align-items:baseline;
+            border-bottom:1px solid var(--border);padding:20px 50px;cursor:pointer;
+            transition:opacity .12s ease}
+  .work-row:hover{opacity:.55}
+  .work-row > div{font-size:15px;color:var(--orange)}
+  .w-ttl{font-weight:700}
+  .w-yr{font-weight:400}
+  .w-tags{font-weight:500;text-align:left;width:410px;justify-self:end}
+  .work-row.empty{cursor:default;pointer-events:none;min-height:22px}
+  .work-row.is-draft{opacity:.5}
+  .work-row.is-draft:hover{opacity:.8}
+  .draft-tag{display:inline-block;margin-left:12px;font-weight:500;font-size:11px;
+             letter-spacing:.06em;text-transform:uppercase;color:var(--orange);
+             border:1px solid var(--border);border-radius:3px;padding:1px 6px;
+             vertical-align:middle;opacity:.85}
+
+  /* ---- DETAIL HEADER (220px title area; 50px title→meta→links rhythm) ---- */
+  .wrap-wide.detail-wide{display:flex;flex-direction:column;align-items:center;padding-top:190px}
+  .detail-wide > *{display:flex;flex-direction:column;align-items:flex-start}
+  .detail-head{margin-bottom:64px}
+  .detail-wide .detail-title{font-size:clamp(2.8rem,5.2vw,5rem);margin:0 0 25px;
+                             line-height:1.02;letter-spacing:-.015em}
+  .detail-wide .detail-meta{font-size:1.08rem;gap:16px;margin:0 0 50px}
+  .detail-wide .detail-links{gap:22px;margin-bottom:0}
+  .detail-wide .dlink{font-size:1rem}
+
+  /* ---- HEADER EDITING (Edit mode) — click-to-edit affordances ---- */
+  .editable{outline:none;cursor:text;border-radius:2px;transition:box-shadow .12s ease,background .12s ease}
+  .editing-head .editable{box-shadow:inset 0 -1px 0 var(--ovl-line)}
+  .editing-head .editable:hover{background:rgba(232,74,26,.05)}
+  .editing-head .editable:focus{background:rgba(232,74,26,.07);box-shadow:inset 0 -1.5px 0 var(--orange)}
+  .editable[data-empty="true"]:not(:focus)::before{content:attr(data-placeholder);opacity:.4;font-style:italic}
+  .detail-wide .meta-edit{display:inline-block;min-width:1ch}
+  /* Links editor: each row is label + href input + delete, with an add button */
+  .detail-links.editing-links{flex-wrap:wrap;gap:14px 22px;align-items:center}
+  .dlink-edit{display:inline-flex;align-items:center;gap:8px}
+  .dlink-edit .dlink-label{display:inline-block;min-width:3ch}
+  .dlink-href{font-family:inherit;font-size:.82rem;color:var(--text-dark);background:transparent;
+              border:1px solid var(--border);border-radius:4px;padding:4px 8px;width:180px;outline:none;
+              transition:border-color .12s ease}
+  .dlink-href:focus{border-color:var(--orange)}
+  .dlink-href::placeholder{color:var(--text-dark);opacity:.35}
+  .dlink-del{appearance:none;border:1px solid var(--border);background:transparent;color:var(--orange);
+             width:22px;height:22px;border-radius:4px;cursor:pointer;font-size:14px;line-height:1;
+             display:inline-flex;align-items:center;justify-content:center;opacity:.6;transition:opacity .12s ease}
+  .dlink-del:hover{opacity:1;border-color:var(--orange)}
+  .dlink-add{appearance:none;border:1px dashed var(--border);background:transparent;color:var(--orange);
+             font-family:inherit;font-size:.85rem;padding:5px 12px;border-radius:4px;cursor:pointer;
+             opacity:.7;transition:opacity .12s ease,border-color .12s ease}
+  .dlink-add:hover{opacity:1;border-color:var(--orange)}
+
+  /* ---- PROJECT MEDIA GRID — 2D coordinate placement ---- */
+  /* Each project's `layout` is a flat list of blocks. A block is text OR an image
+     placed by column (x: 1..cols, left edge) and row (y, vertical unit). Widths are
+     standard px (400–1200, step 100); image height follows its aspect ratio; text
+     height follows its content. Toggle the overlay/edit tools from the Tweaks panel. */
+  :root{--ovl-line:#e0c4b8;--ovl-faint:#ece0d8}
+  /* Grid is flush-left with the page (and the detail header above it); the row-number
+     labels float into the page margin via negative offset, so nothing is pushed right. */
+  .grid-wrap{position:relative;padding-left:0}
+  .grid-canvas{position:relative;margin:0}
+  .grid-ovl{position:absolute;inset:0;pointer-events:none;z-index:0}
+  .grid-ovl-rows{background-image:
+      repeating-linear-gradient(to bottom, var(--ovl-faint) 0 1px, transparent 1px var(--row-h,40px)),
+      repeating-linear-gradient(to bottom, var(--ovl-line) 0 1px, transparent 1px calc(var(--row-h,40px) * 5));}
+  .grid-ovl-cols{display:flex}
+  .grid-ovl-cols .gcol{flex:1 0 0;border-right:1px solid var(--ovl-line)}
+  .grid-ovl-cols .gcol:first-child{border-left:1px solid var(--ovl-line)}
+  .gcoord{position:absolute;font-size:11px;font-weight:700;color:var(--orange);
+          opacity:.5;letter-spacing:.02em;font-variant-numeric:tabular-nums;pointer-events:none;z-index:0}
+  .gcoord.col{top:-25px;transform:translateX(-50%)}
+  .gcoord.row{left:-40px;transform:translateY(-50%);text-align:right;width:28px}
+
+  .grid-block{position:absolute;box-sizing:border-box;z-index:1}
+  .grid-block.img{background:transparent;border-radius:0}
+  .gb-imgwrap{position:relative;width:100%;background:#f3e1d7;border-radius:2px;overflow:hidden}
+  .gb-caption{margin-top:0.5px;font-size:11px;line-height:1.5;font-weight:400;
+              color:var(--text-muted,#7a736c);text-wrap:pretty}
+  .gb-caption em{font-style:italic}
+  .grid-mobile .gb-caption{font-size:11px}
+  .grid-block.vid{background:transparent;border-radius:0}
+  .gb-vidwrap{position:relative;width:100%;background:#11100f;border-radius:2px;overflow:hidden}
+  .grid-block.vid .gv-media{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
+  .gv-facade{position:absolute;inset:0;width:100%;height:100%;background:#11100f;display:block}
+  .gv-poster{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1}
+  /* user-dropped poster sits ABOVE the auto thumbnail; transparent when empty so the
+     auto thumbnail shows through, opaque (its image) once a poster is dropped */
+  .gv-poster-slot{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:2}
+  .gv-poster-slot::part(frame){background:transparent}
+  .gv-poster-slot::part(ring){display:none}
+  .gv-poster-slot::part(empty){opacity:0}
+  .app.editing .gv-poster-slot::part(empty){opacity:1}
+  .gv-play-btn{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);z-index:4;
+               padding:0;margin:0;border:0;background:none;cursor:pointer}
+  .app.editing .gv-play-btn{pointer-events:none}
+  .gv-play{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+           width:62px;height:62px;border-radius:50%;border:1.5px solid var(--bg);
+           background:rgba(17,16,15,.28);transition:background .15s ease}
+  .gv-play-btn:hover .gv-play{background:rgba(17,16,15,.5)}
+  .gv-play::after{content:"";position:absolute;top:50%;left:54%;transform:translate(-50%,-50%);
+                  border-style:solid;border-width:9px 0 9px 15px;
+                  border-color:transparent transparent transparent var(--bg)}
+  .gv-empty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+            text-align:center;padding:18px;color:var(--orange);opacity:.6;font-size:13px;
+            font-weight:500;background:var(--image-peach);border-radius:2px}
+  .grid-block image-slot{width:100%;height:100%;display:block}
+  .gb-imgwrap image-slot{width:100%;height:100%;display:block}
+  .gb-text{font-weight:700;font-size:1.06rem;line-height:1.72;color:var(--text-dark)}
+  .gb-text p{margin:0 0 var(--p-gap,14px)}
+  .gb-text p:last-child{margin-bottom:0}
+  .gb-text em{font-style:italic}
+  .gb-text u{text-decoration:underline;text-underline-offset:2px}
+  .gb-text strong{font-weight:700}
+  /* inline links inside a text block: brand vermilion + hairline underline, gentle
+     hover fade. A nested color span (applied via a swatch) overrides the color. */
+  .gb-text a{color:var(--orange);text-decoration:underline;text-underline-offset:2px;
+             cursor:pointer;transition:opacity .12s ease}
+  .gb-text a:hover{opacity:.6}
+  .editing .gb-text a{cursor:text}
+  .gb-link{display:block;cursor:pointer;color:inherit;text-decoration:none;
+           transition:opacity .12s ease}
+  .gb-link:hover{opacity:.6}
+  .editing .gb-link{cursor:default}
+  .editing .gb-link:hover{opacity:1}
+
+  /* edit affordances (only when Edit mode is on) */
+  .app.editing .grid-block{cursor:grab}
+  .app.editing .grid-block image-slot{pointer-events:none}
+  .gb-hit{position:absolute;inset:0;z-index:3;display:none}
+  .app.editing .gb-hit{display:block}
+  .grid-block.sel{outline:2px solid var(--orange);outline-offset:3px}
+  .gb-res{position:absolute;top:50%;right:-8px;width:14px;height:40px;transform:translateY(-50%);
+          background:var(--orange);border-radius:4px;z-index:5;cursor:ew-resize;display:none;
+          box-shadow:0 1px 4px rgba(0,0,0,.28)}
+  .grid-block.sel .gb-res{display:block}
+  .gb-tag{position:absolute;top:-21px;left:0;font-size:10px;font-weight:700;letter-spacing:.04em;
+          color:var(--orange);opacity:.8;z-index:4;white-space:nowrap;display:none}
+  .grid-block.sel .gb-tag{display:block}
+
+  /* ---- MOTION ---- */
+  @keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+  .fade{animation:fadeUp .35s ease both}
+
+  /* ---- MOBILE GRID (rendered by MediaGrid in narrow mode) ---- */
+  .grid-mobile{display:flex;flex-direction:column;gap:22px;width:100%;padding-bottom:60px}
+  .grid-mobile .grid-block{position:relative !important;left:auto !important;top:auto !important;
+    height:auto !important}
+  .grid-mobile .grid-block image-slot{width:100%;display:block;height:100%}
+  .grid-mobile .gb-text{font-size:15px !important;line-height:1.72}
+
+  /* On TABLETS in portrait (iPad etc.) the single column is wide. Breathing room
+     comes from insetting the CONTAINER (works list, about column, detail column)
+     — NOT from overriding image widths, so your per-image W1–W5 setting stays in
+     full control on every screen. Phones (<=700px) keep their snug padding. */
+  @media(min-width:701px) and (max-width:1100px){
+    /* Works list: ~10% breathing room each side (matches desktop ledger ratio). */
+    .projects{padding-left:10% !important;padding-right:10% !important}
+    /* About / contact: content reads as a centered ~60% column. */
+    .page-about .detail-wide,.page-contact .detail-wide{max-width:60%;margin-left:auto;margin-right:auto}
+    /* Project detail: inset the whole column 10% each side so the header (title,
+       year, meta) and all text line up at a uniform 10% margin. Images inside
+       still follow your W1–W5 (default full = fill the column). */
+    .page-detail .detail-wide{padding-left:10%;padding-right:10%}
+  }
+
+  /* ---- MOBILE HAMBURGER MENU (shown < 1100px) ---- */
+  .topbar-mobile{display:none;justify-self:end;position:relative}
+  .hamburger{font-size:27px;line-height:1;color:var(--orange);padding:6px 4px;
+    background:none;border:0;cursor:pointer;transition:opacity .15s ease}
+  .hamburger:hover{opacity:.6}
+  /* Full-width cream panel that slides DOWN from under the bar (nemestudio-style).
+     Sits below the bar (z-index) so it appears to drop out of the header. */
+  .mobile-menu{display:none;flex-direction:column;position:fixed;top:0;left:0;right:0;z-index:15;
+    background:var(--bg);padding:78px 0 22px;border-bottom:1px solid var(--border);
+    transform:translateY(-100%);transition:transform .34s cubic-bezier(.4,0,.2,1);pointer-events:none}
+  .mobile-menu.open{transform:translateY(0);pointer-events:auto}
+  .mm-item,.mm-subitem{text-align:left;padding:13px 24px;font-size:1.2rem;color:var(--orange);
+    background:none;border:0;cursor:pointer;transition:opacity .12s ease;font-family:inherit}
+  .mm-item{display:flex;justify-content:space-between;align-items:center;gap:18px}
+  .mm-item:hover,.mm-subitem:hover{opacity:.6}
+  .mm-caret{font-size:.9rem;padding:4px 8px;margin:-4px -8px;transition:transform .15s ease}
+  .mm-caret.open{transform:translateY(2px) rotate(180deg)}
+  .mm-sub{display:flex;flex-direction:column;margin:2px 0 6px;padding:2px 0}
+  .mm-subitem{padding-left:40px;font-size:1.02rem;opacity:.7}
+  .mm-subitem.active{font-weight:700;opacity:1}
+
+  /* ---- RESPONSIVE ----
+     Breakpoint is 1100px (not ~768) on purpose: iPad Pro PORTRAIT is 834px (11")
+     or 1024px (12.9") wide — both above a typical phone breakpoint — so without
+     this they'd fall into the desktop layout (fixed 1400/1100px frames) and
+     overlap. At 1100px every tablet in portrait gets the clean single-column
+     layout; tablets in landscape (1194/1366px) and laptops keep the desktop
+     layout. Keep this in sync with useNarrow(1100) in MediaGrid.jsx. */
+  @media(max-width:1100px){
+    /* Inner pages on mobile: NO hamburger. A static two-row bar — row 1 holds the
+       logo (left) + about/contact (right) like desktop; on projects/detail the
+       category filters wrap onto row 2, below a hairline. (Home handled below.) */
+    .topbar{position:static;padding:10px 16px;gap:6px 12px;
+            grid-template-columns:1fr auto;background:var(--bg);border-bottom:1px solid var(--border)}
+    .topbar-logo{width:52px;height:52px;grid-column:1;grid-row:1;justify-self:start}
+    .topbar-logo image-slot{width:52px;height:52px}
+    .topbar-mobile,.mobile-menu{display:none}
+    .topbar-right{display:flex;grid-column:2;grid-row:1;justify-self:end;align-items:center;gap:18px}
+    .topbar-center{grid-column:1 / -1;grid-row:2;justify-self:stretch;display:flex;flex-wrap:wrap;
+                   justify-content:flex-start;gap:9px 16px;margin-top:10px;padding-top:12px;
+                   border-top:1px solid var(--border)}
+    .topbar-center:empty{display:none}
+    .topbar-center .tf,.topbar-right .tf{font-size:1rem}
+    /* Landing (home) on mobile: minimal — a centered logo with works / about /
+       contact below, on flat cream. No image, no top bar, no hamburger. */
+    .page-home .topbar{display:none}
+    .page-home .mobile-menu{display:none}
+    .home-hero{display:block;height:100svh;padding:0;background:var(--bg)}
+    .home-stage{display:none}
+    .home-mobile-nav{position:relative;display:flex;align-items:center;justify-content:center;
+                     height:100svh;width:100%}
+    .hm-logo{position:absolute;top:5vh;left:50%;transform:translateX(-50%);
+             width:88px;height:88px;padding:0;background:none;border:0;cursor:pointer;transition:opacity .15s ease;
+             animation:logoGlideDown .55s cubic-bezier(.33,0,.2,1) both}
+    .hm-logo:hover{opacity:.6}
+    .hm-logo image-slot{width:88px;height:88px;display:block}
+    .hm-logo image-slot::part(frame){background:transparent}
+    .hm-links{display:flex;flex-direction:column;align-items:center;gap:4px;
+              animation:hmLinksIn .5s ease .22s both}
+    /* Landing entrance: the logo settles DOWN from the top edge into place — so
+       returning home from a page where it was pinned to the top reads as the
+       same logo gliding back down. Links fade up just after. */
+    @keyframes logoGlideDown{
+      from{transform:translateX(-50%) translateY(-4.5vh);opacity:0}
+      60%{opacity:1}
+      to{transform:translateX(-50%) translateY(0);opacity:1}
+    }
+    @keyframes hmLinksIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+    @media(prefers-reduced-motion:reduce){.hm-logo,.hm-links{animation:none}}
+    .hm-link{background:none;border:0;font-family:inherit;font-size:1.2rem;color:var(--orange);
+             padding:7px 12px;cursor:pointer;line-height:1.3;transition:opacity .15s ease}
+    .hm-link:hover{opacity:.6}
+    .projects{width:100%;max-width:100%;padding:26px 25px 0}
+    .works2{width:100%}
+    /* Works ledger on mobile: ONE fixed row per project — title (truncates with
+       … if long) + year, both on screen, no horizontal scroll. Overrides the
+       desktop inline width:500px on the title and translateX(100px) on the year
+       that were pushing the year off-screen. Tags hidden (shown on detail). */
+    .work-row{grid-template-columns:minmax(0,1fr) auto;padding:13px 0;gap:14px;align-items:baseline}
+    .w-ttl{width:auto !important;min-width:0;overflow:hidden;text-overflow:ellipsis;
+           white-space:nowrap;font-size:15px}
+    .w-yr{transform:none !important;text-align:right !important;white-space:nowrap;font-size:15px}
+    .w-tags{display:none}
+    .wrap-wide{padding:0 25px}
+    .wrap-wide.detail-wide{padding-top:26px}
+    /* Project detail: drop the title block a bit further below the sticky topbar
+       tags so it doesn't crowd them. (about/contact set their own padding below.) */
+    .page-detail .detail-wide{padding-top:50px}
+    .detail-head{width:100% !important}
+    .detail-wide .detail-title{font-size:clamp(1.8rem,6vw,3rem)}
+    .detail-wide .detail-meta{font-size:.9rem;gap:8px;flex-wrap:wrap}
+    .info{max-width:100%;padding:34px 29px 80px}
+    /* Awards block sits ~2 lines lower than the bio above it (mobile single
+       column), so the section reads as its own group. */
+    .grid-mobile .grid-block[data-bid="awards"]{margin-top:2.4em}
+    /* about / contact on mobile: a single centered logo, fixed near the top
+       edge (no nav). The page content scrolls beneath it. Logo → home. */
+    /* about / contact on mobile: one centered logo, starting at the LANDING
+       position (same as home). On about (scrollable) it slides up and pins to
+       the top with a hairline as you scroll. Contact has little content, so the
+       logo stays put and the text is centered in the space below. Logo → home. */
+    .page-about .topbar,.page-contact .topbar{position:fixed;top:0;left:0;right:0;z-index:20;
+      display:flex;align-items:center;justify-content:center;padding:5vh 16px 16px;
+      background:var(--bg);border-bottom:1px solid transparent;
+      transition:padding-top .3s ease, border-color .3s ease}
+    .page-about .topbar.scrolled,.page-contact .topbar.scrolled{padding-top:16px;
+      border-bottom-color:var(--border)}
+    .page-about .topbar-center,.page-contact .topbar-center,
+    .page-about .topbar-right,.page-contact .topbar-right{display:none}
+    .page-about .topbar-logo,.page-contact .topbar-logo{width:88px;height:88px;
+      transition:width .3s cubic-bezier(.33,0,.2,1),height .3s cubic-bezier(.33,0,.2,1)}
+    .page-about .topbar-logo image-slot,.page-contact .topbar-logo image-slot{width:88px;height:88px;
+      transition:width .3s cubic-bezier(.33,0,.2,1),height .3s cubic-bezier(.33,0,.2,1)}
+    /* Pinned (scrolled): the logo shrinks as it settles to the top edge. This is
+       independent of the home page's glide-down entrance, so returning home
+       still drops the full-size 88px logo back into place — no conflict. */
+    .page-about .topbar.scrolled .topbar-logo,.page-contact .topbar.scrolled .topbar-logo,
+    .page-about .topbar.scrolled .topbar-logo image-slot,.page-contact .topbar.scrolled .topbar-logo image-slot{
+      width:50px;height:50px}
+    .page-about .info,.page-contact .info{padding-top:calc(10vh + 100px)}
+    .page-about .detail-wide{padding-top:calc(10vh + 100px)}
+    .page-contact .detail-wide{min-height:100svh;display:flex;flex-direction:column;
+      justify-content:center;padding:calc(10vh + 100px) 29px 56px}
+    /* projects (works) AND project detail on mobile: NO about/contact. The logo
+       glides UP and SHRINKS into a compact centered header (the reverse of the
+       home entrance), with the category filters centered below, no hairlines. */
+    .page-projects .topbar,.page-detail .topbar{position:sticky;top:0;z-index:20;display:flex;flex-direction:column;
+      align-items:center;gap:0;padding:16px 16px 14px;grid-template-columns:none;
+      background:var(--bg);border-bottom:none}
+    .page-projects .topbar-right,.page-projects .topbar-mobile,
+    .page-detail .topbar-right,.page-detail .topbar-mobile{display:none}
+    .page-projects .topbar-logo,.page-detail .topbar-logo{width:52px;height:52px;justify-self:center;
+      animation:logoUpShrink .5s cubic-bezier(.33,0,.2,1) both}
+    .page-projects .topbar-logo image-slot,.page-detail .topbar-logo image-slot{width:52px;height:52px}
+    .page-projects .topbar-center,.page-detail .topbar-center{display:flex;flex-wrap:wrap;justify-content:center;
+      align-items:baseline;gap:8px 14px;width:100%;margin-top:22px;padding-top:0;
+      border-top:none;animation:hmLinksIn .45s ease .18s both}
+    .page-projects .topbar-center .tf,.page-detail .topbar-center .tf{font-size:.92rem}
+    .page-projects .topbar-center .caret,.page-detail .topbar-center .caret{display:none}
+    @keyframes logoUpShrink{
+      from{transform:translateY(24px) scale(1.7);opacity:0}
+      55%{opacity:1}
+      to{transform:translateY(0) scale(1);opacity:1}
+    }
+    @media(prefers-reduced-motion:reduce){.page-projects .topbar-logo,.page-projects .topbar-center,
+      .page-detail .topbar-logo,.page-detail .topbar-center{animation:none}}
+  }
+</style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <!-- Admin trigger — completely invisible 6×6px point, bottom-left corner.
+       No cursor change, no hover, no visual trace. Only the owner knows it's here. -->
+  <div onclick="__adminOpen()"
+       style="position:fixed;bottom:10px;left:10px;z-index:9998;
+              width:6px;height:6px;cursor:default;"></div>
+
+  <!-- Admin password modal -->
+  <div id="__admin_modal"
+    style="display:none;position:fixed;inset:0;z-index:9999;
+           background:rgba(245,240,235,0.88);
+           align-items:center;justify-content:center;">
+    <div style="background:#f5f0eb;border:1px solid #e0c4b8;border-radius:4px;
+                padding:32px 36px;width:270px;
+                display:flex;flex-direction:column;gap:16px;">
+      <input id="__admin_pw" type="password" placeholder="password"
+             style="font-family:'FoundersGrotesk','Space Grotesk',sans-serif;
+                    font-size:15px;font-weight:400;color:#1a1a1a;
+                    background:transparent;border:none;border-bottom:1px solid #e0c4b8;
+                    outline:none;padding:6px 0;width:100%;transition:border-color .15s ease;"
+             onfocus="this.style.borderColor='#e84a1a'"
+             onblur="this.style.borderColor='#e0c4b8'"
+             onkeydown="if(event.key==='Enter') __adminSubmit(); if(event.key==='Escape') __adminClose();" />
+      <div id="__admin_err"
+           style="font-size:11px;color:#e84a1a;opacity:0;
+                  transition:opacity .15s ease;margin-top:-8px;height:12px;">
+        incorrect password
+      </div>
+      <div style="display:flex;gap:10px;">
+        <button onclick="__adminSubmit()"
+                style="font-family:'FoundersGrotesk','Space Grotesk',sans-serif;
+                       font-size:13px;font-weight:700;color:#f5f0eb;
+                       background:#e84a1a;border:none;border-radius:3px;
+                       padding:8px 20px;cursor:pointer;transition:opacity .15s ease;"
+                onmouseover="this.style.opacity='.8'"
+                onmouseout="this.style.opacity='1'">
+          enter
+        </button>
+        <button onclick="__adminClose()"
+                style="font-family:'FoundersGrotesk','Space Grotesk',sans-serif;
+                       font-size:13px;font-weight:400;color:#e84a1a;
+                       background:none;border:1px solid #e0c4b8;border-radius:3px;
+                       padding:8px 20px;cursor:pointer;transition:opacity .15s ease;"
+                onmouseover="this.style.opacity='.6'"
+                onmouseout="this.style.opacity='1'">
+          cancel
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Intercept __activateTweaks — any call (including console) is gated by __adminUnlocked.
+    // tweaks-panel.jsx does window.__activateTweaks = fn; the setter stores the real fn.
+    // The getter returns a wrapper that checks the flag, then resets it.
+    (function() {
+      var _real = null;
+      Object.defineProperty(window, '__activateTweaks', {
+        configurable: true,
+        get: function() {
+          return function() {
+            if (window.__adminUnlocked) {
+              window.__adminUnlocked = false;
+              _real && _real();
+            } else {
+              __adminOpen();
+            }
+          };
+        },
+        set: function(fn) { _real = fn; }
+      });
+    })();
+
+    function __adminOpen() {
+      var m = document.getElementById('__admin_modal');
+      m.style.display = 'flex';
+      setTimeout(function(){ document.getElementById('__admin_pw').focus(); }, 60);
+    }
+    function __adminClose() {
+      document.getElementById('__admin_modal').style.display = 'none';
+      document.getElementById('__admin_pw').value = '';
+      document.getElementById('__admin_err').style.opacity = '0';
+    }
+    function __adminSubmit() {
+      var pw = document.getElementById('__admin_pw').value;
+      if (pw === 'eEe4221519') {
+        __adminClose();
+        window.__adminUnlocked = true;   // one-time flag; wrapper resets it after use
+        window.__activateTweaks && window.__activateTweaks();
+      } else {
+        document.getElementById('__admin_err').style.opacity = '1';
+        document.getElementById('__admin_pw').value = '';
+        document.getElementById('__admin_pw').focus();
+      }
+    }
+    // Close on overlay click
+    document.getElementById('__admin_modal').addEventListener('click', function(e) {
+      if (e.target === this) __adminClose();
+    });
+
+    // External links: open in a real new tab. On the published site this is a
+    // normal new-tab open. Inside the sandboxed editor preview (an iframe with
+    // no popup permission) window.open returns null — we then swallow the click
+    // so the preview frame doesn't try to load instagram/linkedin inline and
+    // hit their anti-framing block (ERR_BLOCKED_BY_RESPONSE). Live is unaffected.
+    document.addEventListener('click', function (e) {
+      var a = e.target.closest && e.target.closest('a[target="_blank"]');
+      if (!a) return;
+      var href = a.getAttribute('href');
+      if (!href || /^(#|javascript:)/i.test(href)) return;
+      e.preventDefault();
+      var w = window.open(href, '_blank', 'noopener,noreferrer');
+      if (w) { try { w.opener = null; } catch (err) {} }
+    });
+  </script>
+
+  <script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+
+  <script src="image-slot.js?v=5"></script>
+
+  <script type="text/babel" src="Logo.jsx"></script>
+  <script type="text/babel" src="Header.jsx"></script>
+  <script type="text/babel" src="TopBar.jsx"></script>
+  <script type="text/babel" src="Home.jsx"></script>
+  <script type="text/babel" src="Projects.jsx"></script>
+  <script type="text/babel" src="MediaGrid.jsx"></script>
+  <script type="text/babel" src="Detail.jsx"></script>
+  <script type="text/babel" src="InfoGrid.jsx"></script>
+  <script type="text/babel" src="tweaks-panel.jsx"></script>
+  <script type="text/babel" src="GridTweaks.jsx"></script>
+  <script type="text/babel" src="App.jsx"></script>
+  <script type="text/babel">
+    ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+  </script>
+</body>
+</html>
