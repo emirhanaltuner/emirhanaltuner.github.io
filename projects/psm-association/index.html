@@ -193,6 +193,10 @@
   .topbar-home .topbar-logo{justify-self:center;width:96px;height:96px}
   .topbar-home .tf{opacity:1;font-size:1.15rem}
   .topbar-home .tf:hover{opacity:.6}
+  /* About / Contact / detail share the landing header; the mobile filter row
+     on detail stays hidden on desktop. */
+  @media (min-width:1101px){ .topbar-inner .topbar-center{display:none}
+    .page-detail .topbar-inner{position:absolute;background:transparent} }
   @media (prefers-reduced-motion:reduce){
     .home-tint,.home-hit > span,.home-figure image-slot{transition:none}
   }
@@ -255,6 +259,8 @@
     .work-preview{position:fixed;left:0;top:0;z-index:30;width:min(42vw,760px);aspect-ratio:3/2;
                   pointer-events:none;will-change:transform}
     .work-preview .wp-inner{position:absolute;inset:0;opacity:0;transform:scale(.94);
+                            /* faint warm shadow: barely visible, but lifts the picture */
+                            box-shadow:0 22px 60px -12px rgba(232,74,26,.22),0 6px 18px -6px rgba(232,74,26,.14);
                             transition:opacity .25s ease,transform .35s cubic-bezier(.2,.7,.2,1)}
     .work-preview.on .wp-inner{opacity:1;transform:none}
     .work-preview image-slot{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;
@@ -265,6 +271,15 @@
     .work-preview image-slot::part(empty){opacity:0}
   }
   @media (max-width:1100px), (hover:none), (pointer:coarse){ .work-preview{display:none} }
+  /* Works background glow: two fixed layers behind everything, cross-fading */
+  .works-bg{position:fixed;inset:0;z-index:-1;pointer-events:none}
+  .works-bg > div{position:absolute;inset:0;opacity:0;transition:opacity 1.3s ease;background-repeat:no-repeat}
+  .works-bg > div.on{opacity:1}
+  @media (min-width:1101px){
+    /* header sits on the glow (no cream bar) and scrolls away with the page */
+    .page-projects .topbar-projects{position:absolute;background:transparent}
+    .page-projects .topbar-projects.scrolled{border-bottom:0}
+  }
 
   /* ---- WIDE CONTENT (detail) ---- */
   .wrap-wide{max-width:1600px;margin:0 auto;padding:0 56px}
@@ -544,6 +559,7 @@
       transition:padding-top .3s ease, border-color .3s ease}
     .page-about .topbar.scrolled,.page-contact .topbar.scrolled{padding-top:16px;
       border-bottom-color:var(--border)}
+    .page-about .topbar-left,.page-contact .topbar-left,.page-detail .topbar-left,
     .page-about .topbar-center,.page-contact .topbar-center,
     .page-about .topbar-right,.page-contact .topbar-right{display:none}
     .page-about .topbar-logo,.page-contact .topbar-logo{width:88px;height:88px;

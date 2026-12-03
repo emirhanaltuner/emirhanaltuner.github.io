@@ -186,6 +186,29 @@ function TopBar({ page, filter, setFilter, go, projects, filterOrder }) {
     );
   }
 
+  // About / Contact / project detail: same header as the landing (logo
+  // centred, full-orange nav). The page you're on is left out of the nav.
+  // On detail the filter row is still rendered for the mobile layout only.
+  if (mode === "info" || page === "detail") {
+    return (
+      <React.Fragment>
+        <header className={"topbar topbar-home topbar-inner fade"}>
+          <nav className="topbar-left">
+            <button className="tf" onClick={goProjects}><Label text="Works" /></button>
+          </nav>
+          {logo}
+          <nav className="topbar-right">
+            {page !== "about" && <button className="tf" onClick={() => go("about")}><Label text="About" /></button>}
+            {page !== "contact" && <button className="tf" onClick={() => go("contact")}><Label text="Contact" /></button>}
+          </nav>
+          {page === "detail" && filterNav}
+          {mobileNav}
+        </header>
+        {mobileMenu}
+      </React.Fragment>
+    );
+  }
+
   // Landing: Works left · logo centred · About / Contact right, all full orange.
   if (mode === "home") {
     return (
