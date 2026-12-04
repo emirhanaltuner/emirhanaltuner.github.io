@@ -14,7 +14,7 @@
 <meta property="og:image" content="https://emirhanaltuner.com/og/trash.jpg" />
 <meta property="og:image:width" content="1200" /><meta property="og:image:height" content="630" />
 <meta name="twitter:card" content="summary_large_image" />
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Person","@id":"https://emirhanaltuner.com/#person","name":"Emirhan Altuner","url":"https://emirhanaltuner.com/","description":"Emirhan Altuner is an Istanbul-based exhibition designer, scenographer and researcher with ten years of experience in cultural institutions.","jobTitle":"Exhibition Designer, Scenographer and Researcher","worksFor":{"@type":"Organization","name":"SALT","url":"https://saltonline.org"},"address":{"@type":"PostalAddress","addressLocality":"Istanbul","addressCountry":"TR"},"knowsAbout":["Exhibition design","Scenography","Spatial design","Communication design","Curatorial research"],"image":"https://emirhanaltuner.com/og/trash.jpg","sameAs":["https://www.instagram.com/emirhanaltuner/","https://www.linkedin.com/in/emirhan-altuner-29077465/"]},{"@type":"WebSite","@id":"https://emirhanaltuner.com/#website","url":"https://emirhanaltuner.com/","name":"Emirhan Altuner","publisher":{"@id":"https://emirhanaltuner.com/#person"},"inLanguage":"en"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Person","@id":"https://emirhanaltuner.com/#person","name":"Emirhan Altuner","url":"https://emirhanaltuner.com/","description":"Emirhan Altuner is an Istanbul-based exhibition designer, scenographer and researcher.","jobTitle":"Exhibition Designer, Scenographer and Researcher","worksFor":{"@type":"Organization","name":"SALT","url":"https://saltonline.org"},"address":{"@type":"PostalAddress","addressLocality":"Istanbul","addressCountry":"TR"},"knowsAbout":["Exhibition design","Scenography","Spatial design","Communication design","Curatorial research"],"image":"https://emirhanaltuner.com/og/trash.jpg","sameAs":["https://www.instagram.com/emirhanaltuner/","https://www.linkedin.com/in/emirhan-altuner-29077465/"]},{"@type":"WebSite","@id":"https://emirhanaltuner.com/#website","url":"https://emirhanaltuner.com/","name":"Emirhan Altuner","publisher":{"@id":"https://emirhanaltuner.com/#person"},"inLanguage":"en"}]}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <link rel="icon" href="favicon.svg" type="image/svg+xml" />
 <link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32" />
@@ -542,35 +542,37 @@
                    border-top:1px solid var(--border)}
     .topbar-center:empty{display:none}
     .topbar-center .tf,.topbar-right .tf{font-size:1rem}
-    /* Landing (home) on mobile: minimal — a centered logo with works / about /
-       contact below, on flat cream. No image, no top bar, no hamburger. */
+    /* Landing (home) on mobile: logo top-left (88px) with Works / About /
+       Contact stacked on the right, spread over the logo's height; below, the
+       rotating project pictures in their "hover" look — orange duotone with
+       the blue Zodiak title on top. Tap the picture → that project. */
     .page-home .topbar{display:none}
     .page-home .mobile-menu{display:none}
-    .home-hero{display:block;height:100svh;padding:0;background:var(--bg)}
-    .home-stage{display:none}
-    .home-mobile-nav{position:relative;display:flex;align-items:center;justify-content:center;
-                     height:100svh;width:100%}
-    .hm-logo{position:absolute;top:5vh;left:50%;transform:translateX(-50%);
-             width:88px;height:88px;padding:0;background:none;border:0;cursor:pointer;transition:opacity .15s ease;
-             animation:logoGlideDown .55s cubic-bezier(.33,0,.2,1) both}
+    .home-hero{display:flex;flex-direction:column;height:100svh;padding:0;background:var(--bg)}
+    .home-mobile-nav{display:flex;flex-direction:row;justify-content:space-between;align-items:stretch;
+                     width:100%;padding:5vh 25px 0;flex:none}
+    .hm-logo{width:88px;height:88px;padding:0;background:none;border:0;cursor:pointer;transition:opacity .15s ease;
+             animation:hmIn .5s ease both}
     .hm-logo:hover{opacity:.6}
     .hm-logo image-slot{width:88px;height:88px;display:block}
     .hm-logo image-slot::part(frame){background:transparent}
-    .hm-links{display:flex;flex-direction:column;align-items:center;gap:4px;
-              animation:hmLinksIn .5s ease .22s both}
-    /* Landing entrance: the logo settles DOWN from the top edge into place — so
-       returning home from a page where it was pinned to the top reads as the
-       same logo gliding back down. Links fade up just after. */
-    @keyframes logoGlideDown{
-      from{transform:translateX(-50%) translateY(-4.5vh);opacity:0}
-      60%{opacity:1}
-      to{transform:translateX(-50%) translateY(0);opacity:1}
-    }
+    .hm-links{display:flex;flex-direction:column;align-items:flex-end;justify-content:space-between;
+              height:88px;animation:hmIn .5s ease .12s both}
+    .hm-link{background:none;border:0;font-family:inherit;font-size:1.2rem;color:var(--orange);
+             padding:0;cursor:pointer;line-height:1;transition:opacity .15s ease}
+    .hm-link:hover{opacity:.6}
+    @keyframes hmIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
     @keyframes hmLinksIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
     @media(prefers-reduced-motion:reduce){.hm-logo,.hm-links{animation:none}}
-    .hm-link{background:none;border:0;font-family:inherit;font-size:1.2rem;color:var(--orange);
-             padding:7px 12px;cursor:pointer;line-height:1.3;transition:opacity .15s ease}
-    .hm-link:hover{opacity:.6}
+    .home-stage{display:block;position:relative;flex:1;min-height:0;width:auto;max-width:none;height:auto;
+                margin:24px 25px calc(25px + env(safe-area-inset-bottom));animation:hmIn .6s ease .2s both}
+    .home-figure{left:0;top:0;bottom:0;transform:none;width:100%;height:100%;max-height:none;max-width:none;aspect-ratio:auto}
+    .home-nav{display:none}
+    /* always in the hover look on phones (there is no hover) */
+    .home-stage .home-figure image-slot.on{filter:grayscale(1) contrast(1.05)}
+    .home-stage .home-tint{opacity:1}
+    .home-stage .home-hit > span{opacity:1;transform:none}
+    .home-hit{padding:16% 7% 0}
     .projects{width:100%;max-width:100%;padding:26px 25px 0}
     .works2{width:100%}
     /* Works ledger on mobile (after Studio Kader's index): each project is a
@@ -682,7 +684,7 @@
     .page-projects .topbar-logo,.page-projects .topbar-logo image-slot{width:46px;height:46px}
     .page-projects .topbar-logo{animation:logoToCorner .7s cubic-bezier(.33,0,.2,1) both}
     @keyframes logoToCorner{
-      from{transform:translate(calc(50vw - 48px), 44px) scale(2.1)}
+      from{transform:translate(21px, calc(5vh + 7px)) scale(1.91)}
       to{transform:none}
     }
     .page-projects .proj-pick{display:block}
