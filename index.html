@@ -38,7 +38,7 @@
   }
   *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
   html{scrollbar-gutter:stable}
-  body{background:var(--bg);font-family:var(--font);color:var(--orange);min-height:100vh;-webkit-font-smoothing:antialiased}
+  body{background:var(--bg);font-family:var(--font);color:var(--orange);min-height:100vh;min-height:100svh;-webkit-font-smoothing:antialiased}
   button{font-family:inherit;background:none;border:none;cursor:pointer;color:inherit}
   .wrap{max-width:var(--content-width);margin:0 auto;padding:0 24px}
 
@@ -204,7 +204,7 @@
   .home-mobile-nav{display:none}
 
   /* ---- HEADER (all pages; absolute over the top band so content begins at a fixed offset) ---- */
-  .app{position:relative;min-height:100vh}
+  .app{position:relative;min-height:100vh;min-height:100svh}
   .topbar{position:fixed;top:0;left:0;right:0;z-index:20;
           display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:24px;
           padding:5px 56px;width:100%;background:var(--bg)}
@@ -285,6 +285,7 @@
   }
   @media (max-width:1100px), (hover:none), (pointer:coarse){ .work-preview{display:none} }
   @media (min-width:1101px){ .work-thumb{display:none} }
+  .proj-pick,.proj-works{display:none}
   /* Works background glow: two fixed layers behind everything, cross-fading */
   .works-bg{position:fixed;inset:0;z-index:-1;pointer-events:none}
   .works-bg > div{position:absolute;inset:0;opacity:0;transition:opacity 1.3s ease;background-repeat:no-repeat}
@@ -341,6 +342,23 @@
   .detail-wide .detail-meta{font-size:1.08rem;gap:16px;margin:0 0 50px}
   .detail-wide .detail-links{gap:22px;margin-bottom:0}
   .detail-wide .dlink{font-size:1rem}
+  /* project page: the links line matches the meta line's size and sits
+     exactly halfway between it and the first picture */
+  .page-detail .detail-wide .dlink{font-size:1.08rem}
+  .page-detail .detail-wide .detail-meta{margin-bottom:34px}
+  .page-detail .detail-head{margin-bottom:34px}
+  /* previous / next project at the end of a project page */
+  .detail-nav{max-width:100%;display:grid;grid-template-columns:1fr 1fr;gap:40px;margin:110px 0 90px;
+    padding-top:28px;border-top:1px solid var(--orange)}
+  .detail-nav .dn{display:flex;align-items:baseline;gap:16px;text-decoration:none;cursor:pointer;
+    font-family:var(--font-serif);font-weight:300;font-size:clamp(26px,2.6vw,40px);line-height:1.1;color:var(--ink-brown)}
+  .detail-nav .dn-next{justify-content:flex-end;text-align:right}
+  .detail-nav .dn-arrow{font-family:var(--font);font-size:.6em;color:var(--orange);flex:none;
+    transition:transform .4s cubic-bezier(.2,.7,.2,1)}
+  .detail-nav .dn-title{transition:color .3s ease}
+  .detail-nav .dn:hover .dn-title{color:var(--orange);font-style:italic}
+  .detail-nav .dn-prev:hover .dn-arrow{transform:translateX(-6px)}
+  .detail-nav .dn-next:hover .dn-arrow{transform:translateX(6px)}
 
   /* ---- HEADER EDITING (Edit mode) — click-to-edit affordances ---- */
   .editable{outline:none;cursor:text;border-radius:2px;transition:box-shadow .12s ease,background .12s ease}
@@ -560,22 +578,23 @@
        the year and the tags small underneath — between orange hairlines. */
     .works2{border-top:1px solid var(--orange)}
     .work-row{display:flex;flex-direction:column;align-items:flex-start;gap:0;
-              padding:14px 0 18px;border-bottom:1px solid var(--orange)}
-    .work-row .w-meta{display:contents}
+              padding:13px 0 15px;border-bottom:1px solid var(--orange)}
+    .work-row .w-meta{display:block;margin-top:7px;line-height:1.35}
     .w-ttl{width:auto !important;min-width:0;font-family:var(--font-serif);font-weight:300;
            font-size:clamp(34px,10.5vw,46px);line-height:1.04;letter-spacing:.005em;white-space:normal}
-    .work-row > .w-ttl{color:var(--ink-brown);font-size:clamp(34px,10.5vw,46px)}
+    .work-row > .w-ttl{color:var(--ink-brown);font-size:clamp(26px,7.6vw,32px);line-height:1.08}
     .work-row .w-yr,.work-row .w-tags{transform:none !important;text-align:left !important;font-size:14px;
               font-weight:400;line-height:1.35;color:var(--ink-brown);opacity:.72;width:auto;justify-self:auto}
     /* scroll-active row (the one crossing mid-screen): slides right, orange italic */
     .work-row > .w-ttl{transition:transform .5s cubic-bezier(.2,.7,.2,1),color .3s ease}
-    .work-row.is-active > .w-ttl{transform:translateX(18px);font-style:italic;color:var(--orange)}
+    .work-row.is-active > .w-ttl{font-style:italic;color:var(--orange)}
     /* its picture, as a thumbnail pinned bottom-right */
-    .work-thumb{position:fixed;right:14px;bottom:14px;z-index:15;width:min(50vw,340px);aspect-ratio:3/2;
+    .work-thumb{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:15;width:min(34vw,240px);aspect-ratio:3/2;
                 pointer-events:none;opacity:0;transform:translateY(10px) scale(.96);
                 transition:opacity .35s ease,transform .45s cubic-bezier(.2,.7,.2,1);
                 box-shadow:0 22px 60px -12px rgba(232,74,26,.22),0 6px 18px -6px rgba(232,74,26,.14)}
     .work-thumb.on{opacity:1;transform:none}
+    .work-thumb:not(:has(image-slot.on[data-filled])){opacity:0;box-shadow:none}
     .work-thumb image-slot{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;
                 transition:opacity .35s ease}
     .work-thumb image-slot.on{opacity:1}
@@ -583,8 +602,11 @@
     .work-thumb image-slot::part(ring){display:none}
     .work-thumb image-slot::part(empty){opacity:0}
     .work-thumb image-slot:not([data-filled]){visibility:hidden}
-    .work-row .w-yr{margin-top:10px}
-    .work-row .w-tags{display:block;margin-top:2px}
+    .work-row:hover{opacity:1}   /* no sticky tap-hover fade on touch screens */
+    /* year — tags on one line ("2026 — Program") */
+    .work-row .w-yr,.work-row .w-tags{display:inline;margin:0}
+    .work-row .w-tags::before{content:" \2014  "}
+    .work-row .w-tags:empty{display:none}
     .wrap-wide{padding:0 25px}
     .wrap-wide.detail-wide{padding-top:26px}
     /* Project detail: drop the title block a bit further below the sticky topbar
@@ -593,6 +615,11 @@
     .detail-head{width:100% !important}
     .detail-wide .detail-title{font-size:clamp(1.8rem,6vw,3rem)}
     .detail-wide .detail-meta{font-size:.9rem;gap:8px;flex-wrap:wrap}
+    .page-detail .detail-wide .dlink{font-size:.9rem}
+    .page-detail .detail-wide .detail-meta{margin-bottom:26px}
+    .page-detail .detail-head{margin-bottom:26px}
+    .detail-nav{width:100% !important;gap:18px;margin:64px 0 48px;padding-top:20px}
+    .detail-nav .dn{font-size:21px;gap:10px}
     .info{max-width:100%;padding:34px 29px 80px}
     /* Awards block sits ~2 lines lower than the bio above it (mobile single
        column), so the section reads as its own group. */
@@ -624,6 +651,10 @@
       width:50px;height:50px}
     .page-about .info,.page-contact .info{padding-top:calc(10vh + 100px)}
     .page-about .detail-wide{padding-top:calc(10vh + 100px)}
+    /* Contact fits on one screen: no scrolling, so the header never pins/
+       shrinks and no hairline appears under the logo. */
+    .page-contact .topbar.scrolled{padding-top:5vh;border-bottom-color:transparent}
+    .page-contact .topbar.scrolled .topbar-logo,.page-contact .topbar.scrolled .topbar-logo image-slot{width:88px;height:88px}
     .page-contact .detail-wide{min-height:100svh;display:flex;flex-direction:column;
       justify-content:center;padding:calc(10vh + 100px) 29px 56px}
     /* projects (works) AND project detail on mobile: NO about/contact. The logo
@@ -642,6 +673,41 @@
       border-top:none;animation:hmLinksIn .45s ease .18s both}
     .page-projects .topbar-center .tf,.page-detail .topbar-center .tf{font-size:.92rem;color:var(--ink-brown)}
     .page-projects .topbar-center .caret,.page-detail .topbar-center .caret{display:none}
+    /* ── Works on mobile: slim header. The logo glides to the top-left corner,
+       shrinking (tap it → the home menu). The current category sits top-right with an
+       arrow; tapping opens the others. */
+    .page-projects .topbar{flex-direction:row;justify-content:space-between;align-items:center;
+      padding:14px 25px 12px}
+    .page-projects .topbar-left,.page-projects .proj-filters{display:none !important}
+    .page-projects .topbar-logo,.page-projects .topbar-logo image-slot{width:46px;height:46px}
+    .page-projects .topbar-logo{animation:logoToCorner .7s cubic-bezier(.33,0,.2,1) both}
+    @keyframes logoToCorner{
+      from{transform:translate(calc(50vw - 48px), 44px) scale(2.1)}
+      to{transform:none}
+    }
+    .page-projects .proj-pick{display:block}
+    .pp-btn{display:flex;align-items:center;gap:7px;background:none;border:0;padding:6px 0;cursor:pointer;
+      font-family:inherit;font-size:1rem;color:var(--ink-brown)}
+    .pp-arrow{width:12px;height:12px;transition:transform .3s ease}
+    .proj-pick.open .pp-arrow{transform:rotate(180deg)}
+    .pp-list{position:absolute;left:0;right:0;top:100%;display:flex;flex-direction:column;align-items:flex-end;
+      padding:2px 25px 16px;background:var(--bg);white-space:nowrap;
+      box-shadow:0 14px 24px -18px rgba(111,29,11,.35);
+      opacity:0;transform:translateY(-6px);pointer-events:none;transition:opacity .25s ease,transform .3s ease}
+    .proj-pick.open .pp-list{opacity:1;transform:none;pointer-events:auto}
+    .pp-item{background:none;border:0;padding:7px 0;font-family:inherit;font-size:1rem;color:var(--ink-brown);
+      text-align:right;cursor:pointer}
+    /* project pages on mobile: the same slim header — small logo top-left (no
+       glide: you arrive from Works where it already sits) + "Works" top-right */
+    .page-detail .topbar{flex-direction:row;justify-content:space-between;align-items:center;padding:14px 25px 12px}
+    .page-detail .topbar-left,.page-detail .topbar-center{display:none !important}
+    .page-detail .topbar-logo,.page-detail .topbar-logo image-slot{width:46px;height:46px}
+    .page-detail .topbar-logo{animation:none}
+    .page-detail .proj-works{display:block;background:none;border:0;padding:6px 0;cursor:pointer;
+      font-family:inherit;font-size:1rem;color:var(--ink-brown)}
+    /* the background glow reaches under Safari's bottom bar */
+    .works-bg{bottom:auto;height:100vh;height:100lvh}
+    @media(prefers-reduced-motion:reduce){.page-projects .topbar-logo{animation:none}}
     @keyframes logoUpShrink{
       from{transform:translateY(24px) scale(1.7);opacity:0}
       55%{opacity:1}
@@ -775,6 +841,6 @@
   <script>window.__IMG_THUMBS={"translated-bmqdvf8d7":["media/translated-bmqdvf8d7-47ef648ad3.webp",1,0,0],"forward-march-bmqbdqtd3":["media/forward-march-bmqbdqtd3-633bc88739.webp",1,0,0],"notes-on-air-bmpx1qqql":["media/notes-on-air-bmpx1qqql-0de3ec8443.webp",1,0,0],"three-seas-bmqdw96k4":["media/three-seas-bmqdw96k4-b6fc3b003d.webp",1,0,0],"no-records-bmqbc8plc":["media/no-records-bmqbc8plc-2b8a3bf948.webp",1,0,0],"one-and-many-bmqdmx9zw":["media/one-and-many-bmqdmx9zw-6305aab0a4.webp",1,0,0],"90s-onstage-bmq3m0sf5":["media/90s-onstage-bmq3m0sf5-7dee58affe.webp",1,0,0],"trash-bmq3i6ez8":["media/trash-bmq3i6ez8-00e7a3d082.webp",1,0,0],"little-did-they-know-bmq487jf1":["media/little-did-they-know-bmq487jf1-9731d483b0.webp",1,0,0],"breaking-dam-bmqdoxc54":["media/breaking-dam-bmqdoxc54-8ef2dbee09.webp",1,0,0],"subsoil-bmqdq7ug4":["media/subsoil-bmqdq7ug4-60086a6b3b.webp",1,0,0],"epipe-bmqdqrcu8":["media/epipe-bmqdqrcu8-c5c75d21ce.webp",1,0,0],"tapestry-studio-bmqdtq24t":["media/tapestry-studio-bmqdtq24t-77520c33c2.webp",1,0,0],"dark-world-bmpwrp7dt":["media/dark-world-bmpwrp7dt-a80ff7be97.webp",1,0,0],"into-unknown-bmqcsyvrp":["media/into-unknown-bmqcsyvrp-39923dbf54.webp",1,0,0],"skin-body-i-bmqdxagyc":["media/skin-body-i-bmqdxagyc-e1a12f2e91.webp",1,0,0],"climavore-bmq46cbld":["media/climavore-bmq46cbld-84c8532045.webp",1,0,0],"new-mq6uqjq1-bmqbdfqtc":["media/new-mq6uqjq1-bmqbdfqtc-c0498c73ab.webp",1,0,0]};</script>
   <script src="image-slot.js?v=6"></script>
 
-  <script src="app.js?v=6516a04293"></script>
+  <script src="app.js?v=996d9c1e3e"></script>
 </body>
 </html>

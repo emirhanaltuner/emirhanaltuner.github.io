@@ -5,6 +5,10 @@
 // Source: "Icons - Selfportrait - Vector" (Illustrator export, left artboard only).
 const SITE_LOGO_VIEWBOX = "11 10.5 136.5 131.5";
 const SITE_LOGO_SVG = "<path d=\"M12.34,141.4l-.31-1.46.03-2.39.05-1.09.13-2.28.05-2.88.31-3.36v-.95s.17-1.47.17-1.47l-.15-1.64-.05-1.67.08-2.9.02-.94.19-4.32-.1-1.95.03-1.1-.16-.56-.07-.7.07-1.2-.02-.95.27-2.63.25-.66-.04-1.02.16-2.12v-.85s-.03-1.39-.03-1.39v-1.12s.03-1.66.03-1.66l-.09-.61.16-2.57-.06-1.66.22-3.44.06-1.12v-1.42s.18-.7.18-.7v-3.43s.02-.91.02-.91l-.18-1.68-.12-1.88.27-4.12.03-1.4v-4.02s-.21-1.26-.21-1.26l-.03-1.13v-1.15s-.08-.62-.08-.62l-.11-2.16.3-.34-.1-.33-.19-1.5.29-.33-.19-.31.09-4.88-.24-.23-.03-2.92-.14-1.85-.03-1.21-.07-2.07.07-5.36v-1.42s0-2.65,0-2.65l-.06-.54v-1.05s-.15-.78-.15-.78l.14-1.11-.02-1.37.09-2.1-.1-2.41v-.95s-.18-2.050-.18-2.05l-.08-.44.14-.24-.13-1.11-.16-1.65.04-.7v-1s.22-2.29.22-2.29l-.29-.6-.04-.32.03-.6.52-.48-.86-1.43.16-.66.62.09.36.21.32-.25.39.3.28-.14,1.53.1,3.54.15,4.12.19h5.75s4.78-.04,4.78-.04l2.33-.19h.86s3.78-.04,3.78-.04l.34.16.28-.07.81.06,4.14-.06.9-.02h.9s1.25-.17,1.25-.17l2.23-.06.84-.14,1.01.02,1.67-.06.73-.04.51-.02,3.55-.18,2.87.03,1.66-.05,4.57.09,2.87.05,6.71-.43,3.14.02,3.09-.06,3.37-.04.34.22.34-.22.38.17.36-.15.84.14,1.09-.16.35.23.32-.19,1.98-.05.33.17.35-.15,3.13-.11,4.93-.02h.73s.58-.14.58-.14l1.95-.1.73-.08,1.18.12c-.08.02.07-.03.28-.11l3.02.12h2.64s1.92.15,1.92.15l1.69.11,2.85.34.24.07,3.85-.22,4.97-.04h.81s1.89-.23,1.89-.23l3.1-.15,3.6.21,2.9.06,2.62.45.64.32c0,.14.01.82.01.6l-.51.51.49,2.33v2.56s0,5.02,0,5.02l-.1,1.93.06,3.35-.04,2.87.05,1.21.08.99-.07,1.19.19,1.16.31,4.32-.07,2.39-.14,3.05-.3,3.18-.22,3.83-.14,1.92.13,5.03.04.71.12,2.65.14,7.19.23,1.94.22,1.63.06,1.74-.16.31.21.34-.1,2.6-.2,4.33-.06.49v2.27s.07,2.02.07,2.02l-.11.61c-.05-.06,0,0,.15.21l-.09.64v.54s.16,1.17.16,1.17l.16,3.35.03,3.83v2.64s.03,1.67.03,1.67l.08,4.75.31,2.58.03,7.77-.12,1.88.07,1.63v.39s.05,9.51.05,9.51l-.08,1.23.03.77.06,6.39-.03,2.05-1.04,1.33-.58-.11.3-.51-.15-.54-.41-.15-.81-.02-.49.06-1.62-.13-1.91.04-5.51.17-2.15.03h-.96s-2.4-.06-2.4-.06l-4.55.07-4.07.23-1.68.05-.61.05-1.07-.03-2.67.07-1.32.21h-3.33s-1.54.02-1.54.02h-1.43s-1.36.06-1.36.06l-.45-.12-.27.02-.69.02-.56.02-.52.1-.41-.25-.53.28-1.68.04-2.84.05-.52.07-2.64.05-2.09-.1h-1.72s-.72-.05-.72-.05l-.98.03-3.86-.26-.97.05-1.18.07-.34-.17-.34.19-1.7.03-4.07.05-4.11.03h-.48s-1.41.09-1.41.09l-.34-.13-.34.1-4.33-.51-3.64-.02-1.66.01h-1.23s-2.1.15-2.1.15l-3.61-.08-.34-.13-.32.16-1,.08-4.79-.03-2.17.01-3.58-.27-6.71-.09-3.84.16h-3.33s-1.22-.23-1.22-.23l-1.06.01-1.09-.12-4.33-.25-5.28-.05-.5-.21-.28.39L12.34,141.4ZM51.08,140.41l1.16-.04.49.07,2.23.05h.45s.9.05.9.05l.58-.14,4.46-.08,3.29.11,2.71.33,1.91.09,1.44-.08,1.67-.05,1.67.04,1.51-.13,3.56.03.92-.07,1.69-.09.96-.08,3.93.3h.84s1.91,0,1.91,0l2.43.06.34.22.32-.16.52-.15,1.81.24c-.17.11.17-.12.28-.19l.58.04.71-.14,1.17.05,3.37-.18,2.87-.05.67.05.52-.05,1.2.1.77-.12,1.62.09,1.44-.08.54.04h1.01s.48-.08.48-.08l2.67-.24.49.08.67-.05,2.06.11,1.44-.02,1.91.05,1.67-.06,1.67-.03.62.04.47-.11,1.33.28,1.9-.07,1.79.08.66-.02,2.34-.14,3.11-.17,2,.07.43-.22,2.13.15,1.94-.1,1.57.18.24-.19-.17-.31.06-.75.08-3.35.08-1.67c.19-.14.26-.2.06-.05l-.06-.91.24-2.17-.08-4.56.02-.71.02-1.45.03-2.63-.19-1.24.12-1.18.21-2.59-.03-1.35-.02-.69.05-.69s-.02-.04-.11-.18l.09-1.35-.05-.55-.13-1.43-.09-1.04.07-.28-.13-.34-.22-1.49.16-.32-.1-.28v-.86s-.03-1.18-.03-1.18v-1s.01-2.07.01-2.07l-.06-.29-.05-1.39-.05-2.16-.08-3.84-.11-1.66-.16-1.71.02-.97-.15-4.04.06-1.19.19-4.55.19-1.47.02-.34-.17-.33.04-.76.15-.34-.19-.35-.07-1.46-.07-.75v-.8s-.27-.93-.27-.93v-.49s.13-.23.13-.23l-.29-.81.13-.98-.15-1.67.06-3.39.04-2.64-.07-1.67-.16-3.36.15-2.34-.06-.59.06-1.64.07-.93.15-.99-.04-.24.32-4.53.06-1.67.14-2.91-.29-2.04.05-.82-.14-.68-.12-1.48v-.92s-.12-1.46-.12-1.46l-.07-.7-.04-3.85.1-.69-.12-1.45.09-1.47-.03-.72.16-1.98-.11-.88.14-1.4-.03-.55v-1.78c.1.18-.05-.11-.14-.27l.22-1.74-.17-.67-.06-1.02.19-1.84-.45-.27-1.95-.07-2.44-.08-4.08-.3-1.47.13-2.83.18h-1.67s-1.7,0-1.7,0l-2.64.04-.78-.02s-.06.02-.2.09l-1.89.08-1.44-.15-2.65-.23-.92-.02-1.21-.11-1.88-.09-1.04.02-1.89.09-1.47-.15-.9.03-.7-.02-1.39.24-.43.06-.26-.09-.46-.02-.59.27-2.16.03-1.73.02h-1.54s-.67-.03-.67-.03l-.81.12-.68-.15-.53.17-1.23-.02-1.93.07-4.9-.14-1.58-.04-.64-.06-.53.09-.66-.1-.53.26-2.17-.18h-2.43s-.69.15-.69.15l-2.91.08-1.87.18-3.37.16-1.67-.13h-3.58s-1.71.03-1.71.03l-.35-.06-.32.14-1.47.03-2.59.11h-.49s-.95,0-.95,0l-1.75.18-.85.04-.48-.04-.81.11-.63-.09-.65.25-.26-.31-.32.34-2.47.03-.33-.05h-.36s-1.21.25-1.21.25l-.8-.23-1.04.31-.77-.12-1.01.04-.51.02-2.3-.15-.53-.04-1.29-.05h-1.05s-.82.02-.82.02l-1.67-.02-.95.02-1.15.2h-2.15s-1.43-.05-1.43-.05l-3.37.04-1.92-.02-.95.06-1.07-.21c-.39.06-1.01.07-1.52.04l-.8-.03-2.41-.08-.66.03-1.68-.17-.48-.09-.49.13-.34-.18-.32.08-.75-.03-.66-.01.39,1.7.18,1.01-.3,2.01.19,2.8.08,1.2.09.77-.04,1.39.19,2.3.03.64v2.09s-.06.71-.06.71l-.05,2.17.06,1.41.09.95v3.17s.07,1.64.07,1.64v1.44s-.01,2.41-.01,2.41l.22,7.42.07,1.45c.21,1.75.36,3.45.2,5.24v5.29s.06.97.06.97v.94s.06,1.03.06,1.03l.27,1.62c0,2.82-.14,5.55-.36,8.37l.03,1.19.09,1.97.12.91.04,2.88-.21,3.36-.32,3.34.09,2.88-.18,5.03-.06,1.14.1.54.06,1.21-.08,1.85-.1.48.13.58-.33,1.74-.26,4.27.24,2.09.05,1.43-.21,4.91-.09,2.04.06,5.76-.25,3.45-.13,2.06-.13,2.88-.32,2.87.04,3.58.12.76,3.58-.08,1.31-.12.85.14,2.9.21,3.35-.02,1.3.15,3.48-.12,1.62-.09,2.51-.05h1.8s.84-.01.84-.01h2.59s.34.07.34.07l.29-.07,1.53.05.91.06,1.2-.09,1.36-.03,1.32.09,1.36-.08.93.04.4-.03,1.39.03L51.08,140.41Z\"/><path d=\"M119.76,141.38v.21l-.32.96-.85-3.4-.41-7.4c.06-1.41-.14-2.74-.45-4.12l-.51-5.8c.49-2.5.54-4.94.1-7.51.02-1.27-.5-2.45.27-3.74.7,2.28,1.09,4.66,1.33,7.08-.4,2.03-.34,3.950-.14,5.97,0,1.78.14,3.48.38,5.23-.15,2.17-.19,4.29.05,6.46C118.88,137.42,119.09,139.46,119.76,141.38Z\"/><path d=\"M44.25,103.28l-2.17,3.02c-.65,1.51-.87,2.85-1.07,4.82l-.96-.32,1.34-5.18c.94-2.5,2.41-4.24,4.38-6l10.42-8.43c1.41-1.35,3.07-2.2,4.73-3.2l1.46-.85,1.28,1.27c-1.27.63-2.05.82-2.72,1.82-5.77,3.94-11.32,8.12-16.580,12.77l.16.27.85.18c-.37,2.86,1.45,5.06,4.06,5.48-1.57.27-3.05-.52-4.09-1.44-1.04-1.12-1.28-2.61-.93-4.08L44.25,103.28Z\"/><path d=\"M117.02,106.48c-.25-2.37-.75-4.51-1.4-6.66-2.52-3.58-5.58-6.52-9.38-8.58-2.61-2.16-5.34-3.82-8.48-4.98-1.45-.68-2.95-1.190-4.6-1.83,2.05-1.15,3.95.4,5.61,1.3,3.22,1.34,6.14,2.84,8.73,5.17,3.8,2.18,6.96,5.3,9.1,8.94.86,3.38,1.72,6.29,1.12,9.74C117.1,108.76,116.88,107.73,117.02,106.48Z\"/><path d=\"M47.98,137.48c.19.71-.16,1.54-.63,1.99-1.1-2.38-.63-4.81-.54-7.23l.28-11.51.79-.78.69.79c.24,3.55.04,6.83-.43,10.32C48.01,133.26,47.9,135.31,47.98,137.48Z\"/><path d=\"M39.07,137.5l-.91-.1.94-5.37,1.31-11.48c-.14-1.97.07-3.81.64-5.72,1.04-.58,2.07-.66,3.13-.42l-1.62.38-.56,1.25-2.24,16.02C39.18,133.83,39.24,135.37,39.07,137.5Z\"/><path d=\"M92.4,113.38c-.16-1.41-.37-2.5-.73-3.79,1.63,1.51,1.21,3.69,1.28,5.68-.19,3.06-.27,6.020-.23,9.1h7.38s.97.24.97.24l-.18-1.13-.06-13.86c-2.86-.91-5.78.26-9.06-.54,3.43-.6,6.92-.17,10.41-.27l.51.24-.03.5-.58-.11-.7.05.39.64-.28,9.58c.2,1.72.3,3.3.25,5.07l-4.69.29c-1.54-.33-3.12-.09-4.83.25L92.4,113.38Z\"/><path d=\"M115.72,140.76c.24-2.13.01-3.95-.56-5.9l-.85-10.39.26-.44.5-.24.27.76.93,11.12C116.67,137.44,116.96,139.33,115.72,140.76Z\"/><path d=\"M115.02,120.98c-.36-.53-.56-1.22-.67-2.04l-.37-5.74c-.32-.87-.45-1.84.45-2.53.61,1.76.83,3.65.94,5.61C115.74,117.86,115.94,119.19,115.02,120.98Z\"/><path d=\"M48.62,112.12l1.71,3.44c-2.22-.1-2.8-2.15-3.13-3.85l.93-.37L48.62,112.12Z\"/><polygon points=\"48.02 117.46 46.87 118.14 46.99 117.28 47.59 116.92 48.02 117.46\"/><path d=\"M88.8,52.82v.84c-.22.3-.41.89-.49,1.37-.33,1.86-1.54,3.55-3.6,3.5,1.32-.61,2.55-1.45,2.68-3.01.18-2.36.44-3.24-1.34-5.11,1.11-.03,1.72.7,2.18,1.47L88.8,52.82Z\"/><path d=\"M75.43,51.06c.97.16,1.88.89,2.46,1.66.93.02,1.94.07,2.91.16.27-.86.89-1.9,1.63-2.37,1.03-.64,2.21-.7,3.34.06-1.96-.2-3.35.74-4.04,2.45-.63,1.52-.59,3.28.43,4.44l.21.24-.19.09-.14-.18-1.12-1.11-.48-3.08-2.06.38v2c-1.84,2.87-2.6,3.05-5.9,2.69l-.2-.13c-2.26-1.44-2.070-4.45-1.27-7.24.92-.31,1.89-.34,2.64-.16-1,.09-2.03.22-2.19,1.29-.45,2.96-1.04,4.13.96,5.94l.15.16,2.72-.05c2.1-1.53,3.01-2.72,2.02-5.14-.42-1.01-1.08-1.6-2.01-1.96l-.15-.08c-.5,0-.92-.08-1.33-.47l1.48.26L75.43,51.06Z\"/><polygon points=\"82.8 57.98 82.96 57.98 83.11 57.98 82.96 57.99 82.8 57.99 82.64 57.98 82.8 57.98\"/><path d=\"M83.89,58.28c-.37-.07-.25-.1.01-.11l.59.29h-.32S83.89,58.28,83.89,58.28Z\"/><path d=\"M80.21,74.88h-3.03s-1.23-.71-1.23-.71c-1.03.08-1.67-.61-2.11-1.44-.88-1.19-1.61-2.4-2.18-3.74l-1.77-2.54-1.46-3.32-.56-1.86c-.28-1.05-.39-2.19-.2-3.17.57-.06.77.21.41.5l.65,3.19,1.16,2.45,1.42,2.91,1.42,1.65c.68,1.41,1.43,2.62,2.33,3.89l.83,1.01,2.06.68c2.24.38,4.5-.63,5.85-2.42l2.65-3.6c.88-1.15,1.46-2.56,1.97-3.97,1.1-1.48,1.78-3.14,1.76-5.03l.31-1.96.86.49-.91,4.25-1.51,2.77c-.42,1.61-1.15,2.99-2.18,4.24l-3.32,4.1L80.21,74.88Z\"/><path d=\"M90.22,39.42c-1.53-.91-3.44-.2-4.45,1.32l-.63,1.78c-.59,1.15-.44,2.19.38,3.27-.77-.34-1.34-1.23-1.5-1.99l.42-2.33.68-1.61,1.55-1.35c-.99-1-2.52-1.31-3.85-.76-1.43.1-2.53.79-3.38,1.94-.72,1.29-1.11,2.59-1.33,4.1-.55-.6-.62-1.26-.71-1.77-.68-.15-1.22-.33-1.78-.72-.41-.32-1.02-.33-1.49-.14l-1.51,1.5c-.03.48-.23.7-.58.78-.26-.19-.48-.45-.64-.74,1-1.67,2.31-2.28,4.2-2.34.7-.11,1.38.57,1.83,1.36.53-1.26,1.05-2.41,1.7-3.55,1.56-1.05,2.8-1.26,4.99-1.47-.68-.63-1.3-.94-2.18-1.38-.82.21-1.18.36-1.88.81-.18-.25-.34-.61-.43-.98,1.07-.51,1.76-.45,2.74-.13l1.71,1.19c.57.9,1.54,1.4,2.56,1.5l.77.72c-.16-1.16.17-1.71.99-2.25,1.21-.58,2.42-.8,3.75-.66l2.79,1.41.97-.36c.85-.83,2.11-.84,2.98-.1l3.68,1.54c-1.3.09-2.32-.35-3.42-.91-.56-.31-1.39-.31-1.93-.04l-1.6,1.02-1.23-.96-1.72-.76c-1.8-.38-4.02.2-4.86,1.88,1.1.21,2,.51,2.5,1.09l.2.34c.97-.47,2.07-.43,3.09.21.83.6,1.44,1.6,1.36,2.8l-1.3-2.11c-1.75-.08-3.12,1.02-3.96,2.35l.28.23c.76-.95,1.95-1.37,3.15-.98l2.42,2.12,1.53,1.33c-1.69-.27-2.68-1.2-3.86-2.26l-2.01.89c-.39.3-.66.38-1.04.36-.28-.5-.42-.83-.55-1.2l-.04-.41-.93-.59v-1.38s-1.44,1.36-1.44,1.36l-.35.54-.77-.28c.46-1.28,1.71-1.64,2.89-1.75l1.38-1.26L90.22,39.42Z\"/><path d=\"M76.62,29.78l-1.19,1.03-.36.83c1.26-.09,2.55,0,3.71.24.21-.88.61-1.84,1.09-2.49l1.76-1.93-3.73-.22c-1.71.37-3.23,1.09-4.43,2.35l-2.05,2.34-.42,1.24-1.03-.37.07-.87,1.55-2.08c1.14-1.37,2.63-2.36,4.31-3.04,2.08-.15,4-.06,5.94.51,2.37-2.14,5.52-2.9,8.62-2.26,1.26.19,2.47.34,3.5,1.01l-2.44-.43c-2.95-.66-6.05.04-8.31,2.02l.02.54-.6.05c-.99,1.06-1.95,2.36-2.58,3.67l-.16.93-1.01-.25c-.63-.43-1.16-.56-1.96-.71-.99.39-1.84.8-2.59,1.39-.62.67-1.05,1.03-1.79,1.51l-.27-1.22,2.09-1.57-.41-.58C74.41,30.44,75.31,29.59,76.62,29.78Z\"/><path d=\"M65.94,60.46c-.31-1.15-.06-2.08.16-3.17l.67-2.9c.22-.55.26-1.31.08-1.82-.83-1.02-1.25-2.01-1.44-3.16l1.01-.17c-.55-.64-.8-1.28-.52-1.98l1.4,2.19-.44.46.14.69c.49.87.9,1.53,1.56,2.37.18.4.1,1.2-.2,1.61-.52,1.04-.93,1.97-1.35,3L65.94,60.46Z\"/><path d=\"M84.77,32.92l-.76-.53.17-1.43c-1.66.44-2.47,1.64-2.53,3.29l-.91-.03-.31-.84c.44-1.99,2.16-2.99,4.15-2.95l2.58-1.37,2.9.2c.54.21,1.11.53,1.51.89-1.13-.3-1.87-.49-2.87-.49C86.84,30.09,85.44,30.93,84.77,32.92Z\"/><path d=\"M77.69,37.12c-1.42.39-2.41.97-3.22,2.09l-.32.3-.55-.3c.79-1.16,1.86-1.93,3.19-2.17l-2.05-.86c-1.15.22-2.37.94-3.02,1.96-.15.45-.33.72-.6.82-.45-.11-.56-.29-.63-.86.84-1.12,1.89-1.86,3.17-2.29l1.64.05c.77-2.05,3.4-3.2,5.12-1.68-1.24-.21-2.06-.69-3,.09l-1.6,1.72,1.25.85,1.46.12.59.29-.13.62L77.69,37.12Z\"/><path d=\"M61.92,46.65c-.36,1.28-.56,2.11-.76,3.35l-.96-.91c.12-1.33.42-2.44,1.15-3.43,1.03-.42,1.76-1.1,2.36-1.99l-1.13-1.65c.97-.78,1.63-1.33,2.68-1.84l-1.92,1.8,1.09,1.44c0,.35-.56,1.11-1.13,1.53l.82.23C63,45.41,62.5,45.75,61.92,46.65Z\"/><path d=\"M86.79,34.24c-.95.5-1.65.97-2.52,1.73-.5-.45-.64-1.27-.12-1.89.99-.73,2.04-1.14,3.29-1.29,1.17.44,2.12.98,2.84,1.87C89.09,34.13,88.06,33.93,86.79,34.24Z\"/><path d=\"M96.94,53.95l-1.1.06-1.2-2.54-1.6-3.03c.79-.32,1.73.18,2.01,1.13C95.92,51.02,96.54,52.26,96.94,53.95Z\"/><path d=\"M92.07,53.68l-.43.46-.57-.18.35-3.71-.27-2.17c1.51.12,1.92,1.54,1.61,2.8L92.07,53.68Z\"/><path d=\"M69.11,40.79c-.34-.22-.9-.79-1.21-1.22l-.43-1.51.41-2.39c.14-.68.74-1.1,1.5-.88l-.53,2.49C68.75,38.5,68.82,39.4,69.11,40.79Z\"/><path d=\"M82.64,40.66l-2.08,2-.44-.72.36-.81c.45-.61,1.04-1.11,1.62-1.35.97-.09,1.73.07,2.34.89h-1.8Z\"/><path d=\"M65.75,38.38l-.37.7-.68-.58.92-2.4c.73-.98,1.53-1.73,2.74-2.02C67.12,35.33,66.24,36.66,65.75,38.38Z\"/><path d=\"M65.71,44.66l-.12.8-.74-.1.02-2.67c.29-.95.7-2.07,1.96-2.2C65.8,41.6,65.27,42.99,65.71,44.66Z\"/><path d=\"M63.32,49.61c-.02.92,0,1.74.07,2.65-.57-.23-.95-.9-1.01-1.45l.26-2.22c.28-.6.72-1.02,1.4-1.3L63.32,49.61Z\"/><path d=\"M99.62,49.14c-1.17-.32-1.55-.62-2.2-1.25-.59-.49-1.25-.72-2.11-.84l-.14-.47c1.48-.03,2.48.27,3.46,1.09C99.1,48.07,99.39,48.36,99.62,49.14Z\"/><path d=\"M69.18,46.47c-.77-.24-1.2-.59-1.68-1.09-.34-.97-.53-1.69-.68-2.69l.82-.21C68.04,44.09,68.48,45.24,69.18,46.47Z\"/><path d=\"M70.07,41.78l-.42.59-.32-.68c.61-.89,1.55-1.34,2.6-1.15C71.21,40.79,70.57,41.17,70.07,41.78Z\"/><path d=\"M86.38,36.82l-.49.37-.44-.62c.68-.4,1.24-.6,1.98-.64L86.38,36.82Z\"/><polygon points=\"67.82 127.2 67.39 127.2 67.38 126.87 66.92 126.03 66.68 125.27 66.41 124.57 66.21 123.62 65.97 121.95 66.08 119.81 66.85 119.36 67 121.97 67.06 122.91 67.94 126.5 67.82 127.2\"/><path d=\"M73.73,104.96c.05-.43.04-1.14-.04-1.63l-.26-3.85-.03-1.67-.02-1.67.03-2.67-2.02-.73-2.11.17c-.97.09-1.96-.15-2.86-.52l-1.52-.86-.2.3-.6,2.23-.21,1.66-.23,1.19-.33,1.2-.16,3.12.23,1.53.4,1.25.16,1.23-.33,2.41-.25,2.43-.19,2.21-.04,1.07.03,1.91-.27,1.25-.1,1.84.95-.24.05,3.14.18.52.16,2,.02,1.64-.24.36-.53-.1-.31-1.35-.35-2.66-.22,1.48.04.95-.31.49-.58-.3.07-2.59-.06-2.87-.1-.96.38-2.62.1-3.1.37-1.2.27-2.84.25-.98.33-.74-.03-2.11-.5-1.23-.38-2.15.25-2.6.48-1.71.34-3,.19-.57.76-2.22-1.25-1.31-.12-1.07c-.19-.61-.59-1.37-.93-1.7l-1.29-.16c-.62-1.13-.37-2.33.61-3.05l.27-.79c.34-.06.81-.15.07-.02v-1.23s.79-1.84.79-1.84l1.52-1.59.56-.44.48-.42.67-.08,2.48-.08.45.27.19-.4.66-.8.61-.65,1.89-1.18.81-.13.37-.23.32.11-1.39.86-.57.18-2.15,2.06.28.37-2.99.04-2.33.78-.18.53-.39-.21-1.29,1.91-.21,1.65.53.09c.87-.26,1.66-.24,2.42.16l-1.94.1-1.57,1.13c-.38.75-.63,1.78-.6,2.57.96-.07,1.8.18,2.36.79l1.42,1.79.3,1.35.84.97,1.07.41,2.61-.07.98.14,1.77.58c.43.5,1.1.75,1.75.59l1.15-.04,2.23-.18c.72-.09,1.4-.12,2.14-.11l1.81-.19,1.04-.26-.16-.79c-.49-.42-1.21-.88-1.88-1.13l-2.79-1.25-.39-1.17.72.05.47,1.06,2.47,1.06,1.52.59.67,1.24c.23.76.83,1.44,1.53,1.81l.57.23.97.06.13.2h-1.6s-1.09-.47-1.09-.47l-1.17-1.1-1.56.46-.38.28c-1.28.14-2.44.31-3.76.54l-2.1.09-.26,1.27-.14,3.96.12,1.2-.03,2.66c.16,1.06-.11,2.07-1,2.8-.23,1.38-.38,2.76-.36,3.99l.46,1.77.09.92-.07,3.48.11,3.98.05,1.67.33,2.33.25,1.07-.29.84-.78-.11-.26-2.03-.34-2.34v-1.91s-.03-2.38-.03-2.38l.06-2.87.02-1.67-.11-1.2-.32-1.15.13-2.67.29-1.36L73.73,104.96Z\"/><path d=\"M91.38,75.77l-2.68.32-2.97,1.27c-.42.13-.9.21-1.46.23l-2.24,1-.74-.09-2.51.6c-.76.05-1.63.05-2.39-.06l-2.23-.18-.97-.22-.58-.4,1.29.1,1.71.2.3-.43.16-1.04.33-.87.41-1.59.44.49-.16,1.92-.25,1.68,1.22-.05,1.48-.39.71-.05,1.81-.74-.45-3.11.57.28.25,1.35.55-.53.86-.64,1.54-.79,1.01-.27.08.3-.51.14-.74.22-.67.45-.72.49-1.04.65c-.13.11-.46.37-.38.31l.25,1.13.93-.18.99-.17,1.89-.44,1.18-.91,1.88-.72c.57-.06.5-.06.06-.01l-.69-.77-.67-.12-1.33-.39h1.17s.52.15.52.15l.99.19,1.09.67-.59.24.63.41.39-.17.48.05.97.87.84,1.14.4,1.12-1.16-.82L91.38,75.77Z\"/><path d=\"M87.04,90.95l1.18,1.46,1.03-1.11.61.09.61,1.15.78-.92.5-.72.31-2.11.03-.63-.17-.83c-.29-.96-.61-1.82-1.04-2.78l-.04-.37.39.18.53.79.53,1.37.17,1.28.36.3.25-2.03.15-.94c.04-1.24.11-2.44.3-3.63.18-.97.09-1.73-.05-2.81l1.34,1.08-.03,1.98-.22.26-.02,3.55c-.22.16-.59.43-.47.34l-.4,1.64-.73,1.18c-.04.91-.26,1.71-.7,2.47-.51.96-1.3,1.55-2.37,1.31l-.54-.63-.71,1.13-.63.13.05.57-.99.82-.1-.72.32-1.3-1.6-1.75L87.04,90.95Z\"/><path d=\"M72.34,126.29l-.98-.84-.52-1.28-.15.62.34.9.41.77-.88.3-.81-1.7-.16-.75-.46-1.09-.18,1.56-.63-.82-.28-1.27-.21-.74-.28-.94-.21-1.74.72-.68.34,1.87.38-.03c-.01-.93.15-1.26.87-1.68l.08,1.78.22.92.23.97.27.74-.11-1.3-.15-2.36.71-.53.29,1.04.31,2.35.11.78.63,2.56L72.34,126.29Z\"/><path d=\"M66.18,127.02l-.69-.14-.33-.59-.16-.76-.31-.97-.15-1.66-.22-1.43.08-1.82c.17-.3.3-.5.72-.97l.18,3.21.21,1.96.26,1.6L66.18,127.02Z\"/><path d=\"M80.16,81.58l-1.12.34c-.75.02-1.57-.09-2.37-.28l-.11-.19,2.33-.21,1.13-.35,2.63-.74.95-.45.94-.48,1.32-.61.84-.43,1.46-.19-.6.37-1.33.51-.96.51-1.44.69-.7.32L80.16,81.58Z\"/>";
+// The first path is the hand-drawn square frame; the rest is the portrait.
+// Split into two groups so CSS can show the frame alone (mobile Works header).
+const _LOGO_CUT = SITE_LOGO_SVG.indexOf("/>") + 2;
+const SITE_LOGO_HTML = '<g class="logo-frame">' + SITE_LOGO_SVG.slice(0, _LOGO_CUT) + "</g>" + '<g class="logo-figure">' + SITE_LOGO_SVG.slice(_LOGO_CUT) + "</g>";
 function SiteLogo({
   className
 }) {
@@ -16,7 +20,7 @@ function SiteLogo({
     role: "img",
     "aria-label": "Emirhan Altuner",
     dangerouslySetInnerHTML: {
-      __html: SITE_LOGO_SVG
+      __html: SITE_LOGO_HTML
     }
   });
 }
@@ -79,6 +83,10 @@ function TopBar({
 }) {
   const [menuOpen, setMenuOpen] = React.useState(false);
   const [projOpen, setProjOpen] = React.useState(false);
+  const [pickOpen, setPickOpen] = React.useState(false); // mobile Works: category picker
+  React.useEffect(() => {
+    setPickOpen(false);
+  }, [page, filter]);
   // Add a subtle border when page is scrolled
   // Toggle a hairline/pin state once the page is scrolled. Re-run on every page
   // change so a stale `.scrolled` from a previous page is cleared the moment a
@@ -257,6 +265,35 @@ function TopBar({
   // Contact right) with the category row centred underneath. "selected" shows
   // as "Featured", followed by a thin divider; labels are title-cased.
   const titleCase = t => String(t || "").replace(/\b\w/g, c => c.toUpperCase());
+  // Mobile only (Works page): the current category top-right with an arrow;
+  // tap to open the list of the others.
+  const projPick = /*#__PURE__*/React.createElement("div", {
+    className: "proj-pick" + (pickOpen ? " open" : "")
+  }, /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    className: "pp-btn",
+    "aria-expanded": pickOpen,
+    onClick: () => setPickOpen(o => !o)
+  }, /*#__PURE__*/React.createElement("svg", {
+    className: "pp-arrow",
+    viewBox: "0 0 12 12",
+    "aria-hidden": "true"
+  }, /*#__PURE__*/React.createElement("path", {
+    d: "M2 4.5 6 8.5 10 4.5",
+    fill: "none",
+    stroke: "currentColor",
+    strokeWidth: "1.2"
+  })), /*#__PURE__*/React.createElement("span", null, filter === "all" ? "Featured" : titleCase((filters.find(([k]) => k === filter) || [filter, filter])[1]))), /*#__PURE__*/React.createElement("div", {
+    className: "pp-list"
+  }, filters.filter(([k]) => page !== "projects" || k !== filter).map(([k, label]) => /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    key: k,
+    className: "pp-item",
+    onClick: () => {
+      setPickOpen(false);
+      pick(k);
+    }
+  }, k === "all" ? "Featured" : titleCase(label)))));
   if (page === "projects") {
     return /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("header", {
       className: "topbar topbar-home topbar-projects fade"
@@ -274,7 +311,7 @@ function TopBar({
       onClick: () => go("contact")
     }, /*#__PURE__*/React.createElement(Label, {
       text: "Contact"
-    }))), /*#__PURE__*/React.createElement("nav", {
+    }))), projPick, /*#__PURE__*/React.createElement("nav", {
       className: "topbar-center proj-filters"
     }, filters.map(([k, label], idx) => /*#__PURE__*/React.createElement(React.Fragment, {
       key: k
@@ -292,6 +329,10 @@ function TopBar({
   // About / Contact / project detail: same header as the landing (logo
   // centred, full-orange nav). The page you're on is left out of the nav.
   // On detail the filter row is still rendered for the mobile layout only.
+  // From a project page "Works" returns to the list you came from (its
+  // category kept — the list scrolls back to this project); from About /
+  // Contact it opens the full Featured list.
+  const backToWorks = () => page === "detail" ? go("projects") : goProjects();
   if (mode === "info" || page === "detail") {
     return /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("header", {
       className: "topbar topbar-home topbar-inner fade"
@@ -299,7 +340,7 @@ function TopBar({
       className: "topbar-left"
     }, /*#__PURE__*/React.createElement("button", {
       className: "tf",
-      onClick: goProjects
+      onClick: backToWorks
     }, /*#__PURE__*/React.createElement(Label, {
       text: "Works"
     }))), logo, /*#__PURE__*/React.createElement("nav", {
@@ -314,7 +355,11 @@ function TopBar({
       onClick: () => go("contact")
     }, /*#__PURE__*/React.createElement(Label, {
       text: "Contact"
-    }))), page === "detail" && filterNav, mobileNav), mobileMenu);
+    }))), page === "detail" && filterNav, page === "detail" && /*#__PURE__*/React.createElement("button", {
+      type: "button",
+      className: "proj-works",
+      onClick: backToWorks
+    }, "Works"), mobileNav), mobileMenu);
   }
 
   // Landing: Works left · logo centred · About / Contact right, all full orange.
@@ -596,6 +641,18 @@ function worksBgGradient(color, angle) {
   const c = a => "rgba(" + r + "," + g + "," + b + "," + a + ")";
   return "linear-gradient(" + angle + "deg, " + c(0.92) + " 0%, " + c(0.55) + " 18%, " + c(0.18) + " 40%, " + c(0) + " 62%)";
 }
+
+// The Works list for a filter, in display order — shared with the project
+// page's previous / next links so they step through exactly this list.
+function worksList(projects, filter, isPublished, editing) {
+  return projects.filter(p => filter === "all" ? p.selected !== false : window.catMatches ? window.catMatches(filter, p) : (p.disciplines || p.tags || "").toLowerCase().includes(filter))
+  // Drafts ("Show in website" off) are hidden from the live ledger. In Edit mode they
+  // stay listed (marked "draft") so you can reach and keep working on them.
+  .filter(p => editing || (isPublished ? isPublished(p) : true))
+  // newest first — sort by year descending (stable, so same-year order is preserved)
+  .slice().sort((a, b) => Number(b.year) - Number(a.year));
+}
+window.worksList = worksList;
 function Projects({
   projects,
   filter,
@@ -604,12 +661,7 @@ function Projects({
   editing,
   layouts
 }) {
-  const rows = projects.filter(p => filter === "all" ? p.selected !== false : window.catMatches ? window.catMatches(filter, p) : (p.disciplines || p.tags || "").toLowerCase().includes(filter))
-  // Drafts ("Show in website" off) are hidden from the live ledger. In Edit mode they
-  // stay listed (marked "draft") so you can reach and keep working on them.
-  .filter(p => editing || (isPublished ? isPublished(p) : true))
-  // newest first — sort by year descending (stable, so same-year order is preserved)
-  .slice().sort((a, b) => Number(b.year) - Number(a.year));
+  const rows = worksList(projects, filter, isPublished, editing);
 
   // ── Cursor-following preview ──
   const [hoverSlot, setHoverSlot] = React.useState(null);
@@ -730,6 +782,22 @@ function Projects({
     }
   }, [enabled]);
   const listRef = React.useRef(null);
+  const holdRef = React.useRef(null); // {id, until}: keep the returned-to row active briefly
+  // Back from a project page: land on that project's row, not the top.
+  React.useEffect(() => {
+    const id = window.__worksReturnTo;
+    window.__worksReturnTo = null;
+    if (!id || !listRef.current) return;
+    holdRef.current = {
+      id,
+      until: performance.now() + 600
+    };
+    const el = listRef.current.querySelector('.work-row[data-pid="' + String(id).replace(/"/g, "") + '"]');
+    if (el) {
+      const r = el.getBoundingClientRect();
+      window.scrollTo(0, Math.max(0, window.scrollY + r.top - window.innerHeight * 0.4));
+    }
+  }, []);
   const [activeId, setActiveId] = React.useState(null);
   const rowIds = rows.map(p => p.id).join("|");
   React.useEffect(() => {
@@ -742,6 +810,11 @@ function Projects({
       raf = 0;
       const list = listRef.current;
       if (!list) return;
+      const hold = holdRef.current;
+      if (hold && performance.now() < hold.until) {
+        setActiveId(hold.id);
+        return;
+      }
       // The "reading line" sits mid-screen, drifting up near the top of the
       // page and down near the end, so the first and last projects can
       // become active too.
@@ -750,6 +823,14 @@ function Projects({
       const mid = window.innerHeight * (0.3 + 0.55 * prog);
       let best = null,
         bestD = Infinity;
+      if (window.scrollY < 8) {
+        // at the very top the first project is the active one
+        const first = list.querySelector(".work-row[data-pid]");
+        if (first) {
+          setActiveId(first.getAttribute("data-pid"));
+          return;
+        }
+      }
       list.querySelectorAll(".work-row[data-pid]").forEach(el => {
         const r = el.getBoundingClientRect();
         if (r.bottom < 0 || r.top > window.innerHeight) return;
@@ -775,10 +856,19 @@ function Projects({
       if (raf) cancelAnimationFrame(raf);
     };
   }, [mobile, editing, rowIds]);
-  // A new active row also cross-fades the background glow, like a hover does.
+  // The background glow changes more calmly on phones: every 3–4 projects
+  // you scroll past, not on each one.
+  const bgCount = React.useRef({
+    n: 0,
+    every: 3
+  });
   React.useEffect(() => {
-    if (activeId && activeId !== lastRow.current) {
-      lastRow.current = activeId;
+    if (!activeId || activeId === lastRow.current) return;
+    lastRow.current = activeId;
+    const c = bgCount.current;
+    if (++c.n >= c.every) {
+      c.n = 0;
+      c.every = 3 + Math.round(Math.random());
       nextBg();
     }
   }, [activeId]);
@@ -1455,7 +1545,10 @@ function Detail({
   onHeaderChange,
   selectedId,
   onSelect,
-  onChange
+  onChange,
+  prevP,
+  nextP,
+  go
 }) {
   const p = project;
   const gw = tweaks && tweaks.gridWidth || 1400;
@@ -1596,7 +1689,37 @@ function Detail({
     selectedId: selectedId,
     onSelect: onSelect,
     onChange: onChange
-  }));
+  }), !editing && prevP && nextP && go && /*#__PURE__*/React.createElement("nav", {
+    className: "detail-nav",
+    style: {
+      width: gw
+    },
+    "aria-label": "More projects"
+  }, /*#__PURE__*/React.createElement("a", {
+    className: "dn dn-prev",
+    href: "#",
+    onClick: e => {
+      e.preventDefault();
+      go("detail", prevP.id);
+    }
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "dn-arrow",
+    "aria-hidden": "true"
+  }, "\u2190"), /*#__PURE__*/React.createElement("span", {
+    className: "dn-title"
+  }, prevP.title)), /*#__PURE__*/React.createElement("a", {
+    className: "dn dn-next",
+    href: "#",
+    onClick: e => {
+      e.preventDefault();
+      go("detail", nextP.id);
+    }
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "dn-title"
+  }, nextP.title), /*#__PURE__*/React.createElement("span", {
+    className: "dn-arrow",
+    "aria-hidden": "true"
+  }, "\u2192"))));
 }
 window.Detail = Detail;
 
@@ -4852,8 +4975,14 @@ function App() {
     } : p;
   }), [allProjects, headers]);
   const popRef = React.useRef(false);
+  const pageRef = React.useRef(page);
+  pageRef.current = page;
+  const selRef = React.useRef(selId);
+  selRef.current = selId;
   const go = (p, id) => {
     popRef.current = false;
+    // Leaving a project for Works → the list scrolls back to that project.
+    if (p === "projects" && pageRef.current === "detail") window.__worksReturnTo = routeMerged && routeMerged.id || selRef.current;
     if (id) setSelId(id);
     setPage(p);
     setSelBlock(null);
@@ -4898,6 +5027,7 @@ function App() {
     if (!ROUTED) return;
     const onPop = () => {
       const r = parseRoute(location.pathname, location.search);
+      if (r.page === "projects" && pageRef.current === "detail") window.__worksReturnTo = selRef.current;
       popRef.current = true;
       setPage(r.page);
       setSelId(r.selId);
@@ -5509,6 +5639,36 @@ function App() {
     const o = publishedProjects[p.id];
     return o !== undefined ? o : p.published !== false;
   };
+
+  // Previous / next project (project page): steps through the Works list for
+  // the current filter, wrapping around; falls back to all published projects
+  // when this one isn't in the filtered list.
+  let prevP = null,
+    nextP = null;
+  if (page === "detail" && routeMerged && window.worksList) {
+    let list = window.worksList(mergedProjects, filter, isPublished, t.editLayout);
+    if (!list.some(x => x.id === routeMerged.id)) list = window.worksList(mergedProjects.map(x => ({
+      ...x,
+      selected: true
+    })), "all", isPublished, t.editLayout);
+    const i = list.findIndex(x => x.id === routeMerged.id);
+    if (i >= 0 && list.length > 1) {
+      prevP = list[(i - 1 + list.length) % list.length];
+      nextP = list[(i + 1) % list.length];
+    }
+  }
+  // Desktop: ← / → keys move between projects (not while typing or editing).
+  React.useEffect(() => {
+    if (page !== "detail" || t.editLayout || !prevP || !nextP) return;
+    const onKey = e => {
+      if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+      const tg = e.target;
+      if (tg && (tg.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(tg.tagName))) return;
+      if (e.key === "ArrowLeft") go("detail", prevP.id);else if (e.key === "ArrowRight") go("detail", nextP.id);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [page, t.editLayout, prevP && prevP.id, nextP && nextP.id]);
   return /*#__PURE__*/React.createElement("div", {
     className: "ds-page app page-" + page + (t.editLayout ? " editing" : "")
   }, /*#__PURE__*/React.createElement(SiteCursor, {
@@ -5544,7 +5704,10 @@ function App() {
     onHeaderChange: actions.updateHeader,
     selectedId: t.editLayout ? selBlock : null,
     onSelect: setSelBlock,
-    onChange: actions.update
+    onChange: actions.update,
+    prevP: prevP,
+    nextP: nextP,
+    go: go
   }), isInfoPage && /*#__PURE__*/React.createElement(InfoGrid, {
     page: page,
     project: project,
