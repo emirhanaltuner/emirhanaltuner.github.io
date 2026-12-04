@@ -14,6 +14,7 @@
 <meta property="og:image" content="https://emirhanaltuner.com/og/tapestry-studio.jpg" />
 <meta property="og:image:width" content="1200" /><meta property="og:image:height" content="630" />
 <meta name="twitter:card" content="summary_large_image" />
+<meta name="google-site-verification" content="siFA3MCNBaP_yvPhN1lsqrL-M0nzQVWna5tpQN5eiws" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <link rel="icon" href="favicon.svg" type="image/svg+xml" />
 <link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32" />
@@ -32,7 +33,7 @@
     font-weight:100 900;font-style:italic;font-display:swap}
 
   :root{
-    --bg:#f5f0eb;--orange:#e84a1a;--text-dark:#1a1a1a;--border:#e0c4b8;--peach:#f0d8cc;
+    --bg:#f5f0eb;--orange:#e84a1a;--text-dark:#6f1d0b;--border:#e0c4b8;--peach:#f0d8cc;
     --content-width:860px;--font:"Space Grotesk",sans-serif;--font-serif:"Zodiak",Georgia,serif;--home-ink:#2326a8;--ink-brown:#6f1d0b;--home-ink-soft:rgba(35,38,168,.72);
   }
   *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
@@ -87,6 +88,8 @@
   .detail-meta .loc{font-weight:700}
   .detail-meta .loc-venue{letter-spacing:.02em}
   .detail-meta .loc-dot{padding:0 .12em}
+  .detail-meta .loc-rest{white-space:nowrap}   /* "• City, Country" never splits from its bullet */
+  .page-detail .detail-meta.loc-wrapped .sep-loc,.detail-meta.loc-wrapped .sep-loc{display:none}   /* venue dropped to its own line → no "|" after the year */
   .detail-links{display:flex;gap:20px;margin-bottom:32px}
   .dlink{font-weight:400;font-size:.88rem;color:var(--orange);opacity:.55;text-decoration:none;cursor:pointer;transition:opacity .15s ease}
   .dlink:hover{opacity:1}
@@ -159,9 +162,10 @@
      so title/subtitle keep the same proportion to the picture on every screen */
   .home-hit{container-type:inline-size}
   .home-stage.is-drag .home-hit{pointer-events:none}
-  .home-hit > span{opacity:0;transform:translateY(8px);transition:opacity .4s ease,transform .5s ease}
-  .home-stage.is-hover .home-hit > span{opacity:1;transform:none}
-  .home-stage.is-hover .home-hit > .home-sub{transition-delay:.06s}
+  .home-cap{display:contents}
+  .home-hit > .home-cap > span{opacity:0;transform:translateY(8px);transition:opacity .4s ease,transform .5s ease}
+  .home-stage.is-hover .home-hit > .home-cap > span{opacity:1;transform:none}
+  .home-stage.is-hover .home-hit > .home-cap > .home-sub{transition-delay:.06s}
   .home-ttl{font-style:italic;font-weight:300;font-size:clamp(39.6px,5.94vw,115.2px);font-size:max(24px,9.9cqw);line-height:.98;
             letter-spacing:.035em;max-width:16ch;margin-bottom:.9em;text-wrap:balance;
             /* fixed two-line box: a one-line title sits on the lower line, so the
@@ -170,7 +174,7 @@
   .home-sub{font-weight:400;font-size:clamp(16.2px,2.16vw,41.4px);font-size:max(13px,3.8cqw);line-height:1.5;color:var(--home-ink-soft)}
   .home-sub-line{display:block}
   .home-hit:focus-visible{outline:2px solid var(--home-ink);outline-offset:4px}
-  .home-hit:focus-visible > span{opacity:1;transform:none}
+  .home-hit:focus-visible > .home-cap > span{opacity:1;transform:none}
   /* custom dot cursor (desktop only; JS shows it on first mouse move) */
   .home-cursor{position:fixed;left:0;top:0;z-index:99999;width:16px;height:16px;border-radius:50%;
                background:var(--orange);pointer-events:none;opacity:0;
@@ -197,7 +201,7 @@
      on detail stays hidden on desktop. */
   @media (min-width:1101px){ .topbar-inner .topbar-center{display:none} }
   @media (prefers-reduced-motion:reduce){
-    .home-tint,.home-hit > span,.home-figure image-slot{transition:none}
+    .home-tint,.home-hit > .home-cap > span,.home-figure image-slot{transition:none}
   }
   /* mobile-only minimal landing nav (centered logo + works/about/contact) — hidden on desktop */
   .home-mobile-nav{display:none}
@@ -337,7 +341,13 @@
   /* meta row separators: thin black hairlines instead of the orange "|" */
   .page-detail .detail-meta .sep{display:inline-block;width:1px;height:1em;overflow:hidden;
                                  color:transparent;background:#000;user-select:none}
-  .page-detail .detail-title{font-family:var(--font-serif);font-weight:300;letter-spacing:.005em}
+  .page-detail .detail-title{font-family:var(--font-serif);font-weight:300;letter-spacing:.005em;color:var(--ink-brown)}
+  /* project page header in the content colour (dark red), like the Works list:
+     the meta line, its separators and the // links */
+  .page-detail .detail-meta{color:var(--ink-brown)}
+  .page-detail .detail-meta .sep{background:var(--ink-brown)}
+  .page-detail .dlink{color:var(--ink-brown);opacity:1}
+  .page-detail .dlink:hover{opacity:.6}
   .detail-wide .detail-meta{font-size:1.08rem;gap:16px;margin:0 0 50px}
   .detail-wide .detail-links{gap:22px;margin-bottom:0}
   .detail-wide .dlink{font-size:1rem}
@@ -475,6 +485,15 @@
   /* ---- MOTION ---- */
   @keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
   .fade{animation:fadeUp .35s ease both}
+  /* page change: everything but the logo fades out first (see go() in App.jsx) */
+  .projects,.wrap-wide,.info{transition:opacity .25s ease}
+  /* the logo never fades with its page (it glides instead): the header and
+     the home hero don't fade as a whole — only their other parts do */
+  .topbar.fade,.home-hero.fade{animation:none}
+  .topbar.fade > nav,.topbar.fade > .proj-pick,.topbar.fade > .proj-works,
+  .home-hero.fade > .home-stage{animation:fadeUp .35s ease both}
+  body.page-leaving :is(.projects,.wrap-wide,.info,.home-stage,.hm-links,.topbar nav,.proj-pick,.proj-works,
+    .works-bg,.work-thumb,.work-preview){opacity:0 !important;transition:opacity .22s ease !important}
 
   /* ---- MOBILE GRID (rendered by MediaGrid in narrow mode) ---- */
   .grid-mobile{display:flex;flex-direction:column;gap:22px;width:100%;padding-bottom:60px}
@@ -509,7 +528,7 @@
     background:var(--bg);padding:78px 0 22px;border-bottom:1px solid var(--border);
     transform:translateY(-100%);transition:transform .34s cubic-bezier(.4,0,.2,1);pointer-events:none}
   .mobile-menu.open{transform:translateY(0);pointer-events:auto}
-  .mm-item,.mm-subitem{text-align:left;padding:13px 24px;font-size:1.2rem;color:var(--orange);
+  .mm-item,.mm-subitem{text-align:left;padding:13px 24px;font-size:1rem;color:var(--orange);
     background:none;border:0;cursor:pointer;transition:opacity .12s ease;font-family:inherit}
   .mm-item{display:flex;justify-content:space-between;align-items:center;gap:18px}
   .mm-item:hover,.mm-subitem:hover{opacity:.6}
@@ -543,7 +562,7 @@
     .topbar-center .tf,.topbar-right .tf{font-size:1rem}
     /* Landing (home) on mobile: logo top-left (88px) with Works / About /
        Contact stacked on the right, spread over the logo's height; below, the
-       rotating project pictures in their "hover" look — orange duotone with
+       rotating project pictures (3:2, as on desktop) in their "hover" look — orange duotone with
        the blue Zodiak title on top. Tap the picture → that project. */
     .page-home .topbar{display:none}
     .page-home .mobile-menu{display:none}
@@ -551,13 +570,13 @@
     .home-mobile-nav{display:flex;flex-direction:row;justify-content:space-between;align-items:stretch;
                      width:100%;padding:5vh 25px 0;flex:none}
     .hm-logo{width:88px;height:88px;padding:0;background:none;border:0;cursor:pointer;transition:opacity .15s ease;
-             animation:hmIn .5s ease both}
+             }
     .hm-logo:hover{opacity:.6}
     .hm-logo image-slot{width:88px;height:88px;display:block}
     .hm-logo image-slot::part(frame){background:transparent}
     .hm-links{display:flex;flex-direction:column;align-items:flex-end;justify-content:space-between;
               height:88px;animation:hmIn .5s ease .12s both}
-    .hm-link{background:none;border:0;font-family:inherit;font-size:1.2rem;color:var(--orange);
+    .hm-link{background:none;border:0;font-family:inherit;font-size:1rem;color:var(--orange);
              padding:0;cursor:pointer;line-height:1;transition:opacity .15s ease}
     .hm-link:hover{opacity:.6}
     @keyframes hmIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
@@ -565,13 +584,30 @@
     @media(prefers-reduced-motion:reduce){.hm-logo,.hm-links{animation:none}}
     .home-stage{display:block;position:relative;flex:1;min-height:0;width:auto;max-width:none;height:auto;
                 margin:24px 25px calc(25px + env(safe-area-inset-bottom));animation:hmIn .6s ease .2s both}
-    .home-figure{left:0;top:0;bottom:0;transform:none;width:100%;height:100%;max-height:none;max-width:none;aspect-ratio:auto}
+    /* the picture at its own 3:2 proportion, full width, a little above the
+       middle of the space; the project's name + disciplines + year sit under
+       it as a caption (Works list sizes). Picture and caption are one link. */
+    .home-figure{left:0;top:40%;bottom:auto;transform:translateY(-50%);width:100%;height:auto;
+                 max-height:100%;max-width:none;aspect-ratio:3/2}
+    .home-hit{padding:0;container-type:normal}
+    .home-cap{display:flex;flex-direction:column;align-items:flex-start;text-align:left;
+              position:absolute;left:0;right:0;top:calc(100% + 16px);animation:capIn .7s ease both}
+    @keyframes capIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+    .home-stage .home-hit > .home-cap > span{opacity:1;transform:none}
+    .home-ttl{font-size:clamp(26px,7.6vw,32px);line-height:1.08;letter-spacing:.01em;margin:0 0 6px;
+              height:auto;max-width:none;display:block;text-align:left}
+    .home-sub{font-family:var(--font);font-size:14px;line-height:1.4}
+    /* the caption sits on the cream, so it takes the content colour (dark red);
+       blue stays for text ON the orange picture (desktop hover) */
+    .home-cap .home-ttl{color:var(--ink-brown)}
+    .home-cap .home-sub{color:rgba(111,29,11,.72)}
     .home-nav{display:none}
-    /* always in the hover look on phones (there is no hover) */
-    .home-stage .home-figure image-slot.on{filter:grayscale(1) contrast(1.05)}
-    .home-stage .home-tint{opacity:1}
-    .home-stage .home-hit > span{opacity:1;transform:none}
-    .home-hit{padding:16% 7% 0}
+    /* phones (no hover): each picture first shows in its own colours, then
+       eases into the orange duotone (.is-toned is set ~1.6 s after it arrives) */
+    .home-stage .home-figure image-slot{transition:opacity .7s ease,filter 1.2s ease}
+    .home-stage .home-tint{transition:opacity 1.2s ease}
+    .home-stage.is-toned .home-figure image-slot.on{filter:grayscale(1) contrast(1.05)}
+    .home-stage.is-toned .home-tint{opacity:1}
     .projects{width:100%;max-width:100%;padding:26px 25px 0}
     .works2{width:100%}
     /* Works ledger on mobile (after Studio Kader's index): each project is a
@@ -590,11 +626,13 @@
     .work-row > .w-ttl{transition:transform .5s cubic-bezier(.2,.7,.2,1),color .3s ease}
     .work-row.is-active > .w-ttl{font-style:italic;color:var(--orange)}
     /* its picture, as a thumbnail pinned bottom-right */
-    .work-thumb{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:15;width:min(50vw,340px);aspect-ratio:3/2;
+    .work-thumb{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:15;width:min(60vw,400px);aspect-ratio:3/2;
                 pointer-events:none;opacity:0;transform:translateY(10px) scale(.96);
                 transition:opacity .35s ease,transform .45s cubic-bezier(.2,.7,.2,1);
                 box-shadow:0 22px 60px -12px rgba(232,74,26,.22),0 6px 18px -6px rgba(232,74,26,.14)}
     .work-thumb.on{opacity:1;transform:none}
+    /* room under the list so the last project scrolls up clear of the picture */
+    .page-projects .projects{padding-bottom:calc(min(60vw,400px) * 2 / 3 + 40px + env(safe-area-inset-bottom))}
     .work-thumb:not(:has(image-slot.on[data-filled])){opacity:0;box-shadow:none}
     .work-thumb image-slot{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;
                 transition:opacity .35s ease}
@@ -617,6 +655,17 @@
     .detail-wide .detail-title{font-size:clamp(1.8rem,6vw,3rem)}
     .detail-wide .detail-meta{font-size:.9rem;gap:8px;flex-wrap:wrap}
     .page-detail .detail-wide .dlink{font-size:.9rem}
+    /* phones: year | venue • city on one line when it fits; when it doesn't, the
+       venue drops to the next line and the "|" disappears (it belongs to the
+       venue and is clipped off when the venue starts a line — no measuring).
+       The disciplines always get their own line, with no "|" before them. */
+    .page-detail .detail-meta{column-gap:0;margin-left:-21px;clip-path:inset(-6px -6px -6px 21px)}
+    .page-detail .detail-meta > *{margin-left:21px}
+    .page-detail .detail-meta .sep{display:none !important}
+    .page-detail .detail-meta .loc{position:relative}
+    .page-detail .detail-meta .loc::before{content:"";position:absolute;left:-11px;top:50%;width:1px;height:1em;
+      transform:translateY(-50%);background:var(--ink-brown)}
+    .page-detail .detail-meta .disc{flex-basis:100%}
     .page-detail .detail-wide .detail-meta{margin-bottom:26px}
     .page-detail .detail-head{margin-bottom:26px}
     .detail-nav{width:100% !important;gap:18px;margin:64px 0 48px;padding-top:20px}
@@ -666,26 +715,20 @@
       background:var(--bg);border-bottom:none}
     .page-projects .topbar-right,.page-projects .topbar-mobile,
     .page-detail .topbar-right,.page-detail .topbar-mobile{display:none}
-    .page-projects .topbar-logo,.page-detail .topbar-logo{width:52px;height:52px;justify-self:center;
-      animation:logoUpShrink .5s cubic-bezier(.33,0,.2,1) both}
+    .page-projects .topbar-logo,.page-detail .topbar-logo{width:52px;height:52px;justify-self:center}
     .page-projects .topbar-logo image-slot,.page-detail .topbar-logo image-slot{width:52px;height:52px}
     .page-projects .topbar-center,.page-detail .topbar-center{display:flex;flex-wrap:wrap;justify-content:center;
       align-items:baseline;gap:8px 14px;width:100%;margin-top:22px;padding-top:0;
       border-top:none;animation:hmLinksIn .45s ease .18s both}
     .page-projects .topbar-center .tf,.page-detail .topbar-center .tf{font-size:.92rem;color:var(--ink-brown)}
     .page-projects .topbar-center .caret,.page-detail .topbar-center .caret{display:none}
-    /* ── Works on mobile: slim header. The logo glides to the top-left corner,
-       shrinking (tap it → the home menu). The current category sits top-right with an
+    /* ── Works on mobile: slim header, small logo top-left (tap it → the home
+       menu; the glide between logo positions is done in App.jsx, see animateLogo). The current category sits top-right with an
        arrow; tapping opens the others. */
     .page-projects .topbar{flex-direction:row;justify-content:space-between;align-items:center;
       padding:14px 25px 12px}
     .page-projects .topbar-left,.page-projects .proj-filters{display:none !important}
     .page-projects .topbar-logo,.page-projects .topbar-logo image-slot{width:46px;height:46px}
-    .page-projects .topbar-logo{animation:logoToCorner .7s cubic-bezier(.33,0,.2,1) both}
-    @keyframes logoToCorner{
-      from{transform:translate(21px, calc(5vh + 7px)) scale(1.91)}
-      to{transform:none}
-    }
     .page-projects .proj-pick{display:block}
     .pp-btn{display:flex;align-items:center;gap:7px;background:none;border:0;padding:6px 0;cursor:pointer;
       font-family:inherit;font-size:1rem;color:var(--ink-brown)}
@@ -706,6 +749,19 @@
     .page-detail .topbar-logo{animation:none}
     .page-detail .proj-works{display:block;background:none;border:0;padding:6px 0;cursor:pointer;
       font-family:inherit;font-size:1rem;color:var(--ink-brown)}
+    /* About / Contact on mobile: the same slim header as Works and project
+       pages — small logo top-left (no centred logo, no pin-and-shrink on scroll). */
+    .page-about .topbar,.page-contact .topbar{position:sticky;top:0;flex-direction:row;justify-content:space-between;
+      align-items:center;padding:14px 25px 12px;border-bottom:0;transition:none}
+    .page-about .topbar.scrolled,.page-contact .topbar.scrolled{padding-top:14px;border-bottom-color:transparent}
+    .page-about .topbar-logo,.page-contact .topbar-logo,
+    .page-about .topbar-logo image-slot,.page-contact .topbar-logo image-slot,
+    .page-about .topbar.scrolled .topbar-logo,.page-contact .topbar.scrolled .topbar-logo,
+    .page-about .topbar.scrolled .topbar-logo image-slot,.page-contact .topbar.scrolled .topbar-logo image-slot{
+      width:46px;height:46px;transition:none}
+    .page-about .topbar-left,.page-contact .topbar-left{display:none !important}
+    .page-about .info,.page-contact .info,.page-about .detail-wide{padding-top:40px}
+    .page-contact .detail-wide{min-height:calc(100svh - 72px);padding:0 29px 72px}
     /* the background glow reaches under Safari's bottom bar */
     .works-bg{bottom:auto;height:100vh;height:100lvh}
     @media(prefers-reduced-motion:reduce){.page-projects .topbar-logo{animation:none}}
@@ -839,9 +895,9 @@
 
   <script src="https://unpkg.com/react@18.3.1/umd/react.production.min.js" crossorigin="anonymous"></script>
   <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js" crossorigin="anonymous"></script>
-  <script>window.__IMG_THUMBS={"translated-bmqdvf8d7":["media/translated-bmqdvf8d7-47ef648ad3.webp",1,0,0],"forward-march-bmqbdqtd3":["media/forward-march-bmqbdqtd3-633bc88739.webp",1,0,0],"notes-on-air-bmpx1qqql":["media/notes-on-air-bmpx1qqql-0de3ec8443.webp",1,0,0],"three-seas-bmqdw96k4":["media/three-seas-bmqdw96k4-b6fc3b003d.webp",1,0,0],"no-records-bmqbc8plc":["media/no-records-bmqbc8plc-2b8a3bf948.webp",1,0,0],"one-and-many-bmqdmx9zw":["media/one-and-many-bmqdmx9zw-6305aab0a4.webp",1,0,0],"90s-onstage-bmq3m0sf5":["media/90s-onstage-bmq3m0sf5-7dee58affe.webp",1,0,0],"trash-bmq3i6ez8":["media/trash-bmq3i6ez8-00e7a3d082.webp",1,0,0],"little-did-they-know-bmq487jf1":["media/little-did-they-know-bmq487jf1-9731d483b0.webp",1,0,0],"breaking-dam-bmqdoxc54":["media/breaking-dam-bmqdoxc54-8ef2dbee09.webp",1,0,0],"subsoil-bmqdq7ug4":["media/subsoil-bmqdq7ug4-60086a6b3b.webp",1,0,0],"epipe-bmqdqrcu8":["media/epipe-bmqdqrcu8-c5c75d21ce.webp",1,0,0],"tapestry-studio-bmqdtq24t":["media/tapestry-studio-bmqdtq24t-77520c33c2.webp",1,0,0],"dark-world-bmpwrp7dt":["media/dark-world-bmpwrp7dt-a80ff7be97.webp",1,0,0],"into-unknown-bmqcsyvrp":["media/into-unknown-bmqcsyvrp-39923dbf54.webp",1,0,0],"skin-body-i-bmqdxagyc":["media/skin-body-i-bmqdxagyc-e1a12f2e91.webp",1,0,0],"climavore-bmq46cbld":["media/climavore-bmq46cbld-84c8532045.webp",1,0,0],"new-mq6uqjq1-bmqbdfqtc":["media/new-mq6uqjq1-bmqbdfqtc-c0498c73ab.webp",1,0,0]};</script>
-  <script src="image-slot.js?v=6"></script>
+  <script>window.__IMG_THUMBS={"translated-bmqdvf8d7":["media/translated-bmqdvf8d7-47ef648ad3.webp",1,0,0],"forward-march-bmqbdqtd3":["media/forward-march-bmqbdqtd3-633bc88739.webp",1,0,0],"notes-on-air-bmpx1qqql":["media/notes-on-air-bmpx1qqql-0de3ec8443.webp",1,0,0],"three-seas-bmqdw96k4":["media/three-seas-bmqdw96k4-b6fc3b003d.webp",1,0,0],"no-records-bmqbc8plc":["media/no-records-bmqbc8plc-2b8a3bf948.webp",1,0,0],"one-and-many-bmqdmx9zw":["media/one-and-many-bmqdmx9zw-6305aab0a4.webp",1,0,0],"90s-onstage-bmq3m0sf5":["media/90s-onstage-bmq3m0sf5-7dee58affe.webp",1,0,0],"trash-bmq3i6ez8":["media/trash-bmq3i6ez8-00e7a3d082.webp",1,0,0],"little-did-they-know-bmq487jf1":["media/little-did-they-know-bmq487jf1-9731d483b0.webp",1,0,0],"breaking-dam-bmqdoxc54":["media/breaking-dam-bmqdoxc54-8ef2dbee09.webp",1,0,0],"subsoil-bmqdq7ug4":["media/subsoil-bmqdq7ug4-60086a6b3b.webp",1,0,0],"epipe-bmqdqrcu8":["media/epipe-bmqdqrcu8-c5c75d21ce.webp",1,0,0],"tapestry-studio-bmqdtq24t":["media/tapestry-studio-bmqdtq24t-77520c33c2.webp",1,0,0],"dark-world-bmpwrp7dt":["media/dark-world-bmpwrp7dt-a80ff7be97.webp",1,0,0],"into-unknown-bmqcsyvrp":["media/into-unknown-bmqcsyvrp-39923dbf54.webp",1,0,0],"skin-body-i-bmqdxagyc":["media/skin-body-i-bmqdxagyc-e1a12f2e91.webp",1,0,0],"climavore-bmq46cbld":["media/climavore-bmq46cbld-84c8532045.webp",1,0,0],"new-mq6uqjq1-bmqbdfqtc":["media/new-mq6uqjq1-bmqbdfqtc-c0498c73ab.webp",1,0,0]};window.__IMG_FILES={"90s-02-bmq3qrj0h":["media/full/90s-02-bmq3qrj0h-fe2fb9ab81.webp",1,0,0],"90s-onstage-bmq3m0sf5":["media/full/90s-onstage-bmq3m0sf5-dd3af1ee57.webp",1,0,0],"90s-onstage-bmq3mq1ba":["media/full/90s-onstage-bmq3mq1ba-2a1b96dc37.webp",1,0,0],"90s-onstage-bmq3my7px":["media/full/90s-onstage-bmq3my7px-bf1381c268.webp",1,0,0],"90s-onstage-bmq3n7lv7":["media/full/90s-onstage-bmq3n7lv7-19a8510e0c.webp",1,0,0],"90s-onstage-bmq3n7sw7":["media/full/90s-onstage-bmq3n7sw7-9b0e8d6cf0.webp",1,0,0],"90s-onstage-bmq3ni6ct":["media/full/90s-onstage-bmq3ni6ct-d7ff07ffeb.webp",1,0,0],"90s-onstage-bmq3nic41":["media/full/90s-onstage-bmq3nic41-392a124351.webp",1,0,0],"90s-onstage-bmq3nihio":["media/full/90s-onstage-bmq3nihio-30ecb3500f.webp",1,0,0],"breaking-dam-bmqdoxc54":["media/full/breaking-dam-bmqdoxc54-bdf7bcebfc.webp",1,0,0],"climavore-bmq46cbld":["media/full/climavore-bmq46cbld-8d3073dd89.webp",1,0,0],"climavore-bmq46fivz":["media/full/climavore-bmq46fivz-c27cebd497.webp",1,0,0],"climavore-bmq46lawz":["media/full/climavore-bmq46lawz-4979e49c87.webp",1,0,0],"climavore-bmq46oxkx":["media/full/climavore-bmq46oxkx-17c1df8217.webp",1,0,0],"climavore-bmq476owf":["media/full/climavore-bmq476owf-8e67d8dea8.webp",1,0,0],"climavore-bmq47885b":["media/full/climavore-bmq47885b-da1142b1df.webp",1,0,0],"climavore-bmq478men":["media/full/climavore-bmq478men-78fe9df8d6.webp",1,0,0],"climavore-bmq47ksca":["media/full/climavore-bmq47ksca-fcee7456fa.webp",1,0,0],"climavore-bmq47p5qz":["media/full/climavore-bmq47p5qz-e4d6322edc.webp",1,0,0],"dark-world-bmpwrp7dt":["media/full/dark-world-bmpwrp7dt-225fee8ea7.webp",1,0,0],"dark-world-bmpws0fns":["media/full/dark-world-bmpws0fns-efbc563b03.webp",1,0,0],"dark-world-bmpws0ov3":["media/full/dark-world-bmpws0ov3-5aa58ffd4a.webp",1,0,0],"dark-world-bmpws245c":["media/full/dark-world-bmpws245c-487f0a65f4.webp",1,0,0],"dark-world-bmpws3mnt":["media/full/dark-world-bmpws3mnt-f8b6c6f27c.webp",1,0,0],"dark-world-bmpws7xjz":["media/full/dark-world-bmpws7xjz-1f09fb3a06.webp",1,0,0],"dark-world-bmpws8kev":["media/full/dark-world-bmpws8kev-aaa1c8fd60.webp",1,0,0],"dark-world-bmq2yfd72-poster":["media/full/dark-world-bmq2yfd72-poster-d98dd073a3.webp",1,0,0],"dark-world-bmq2yp2lz":["media/full/dark-world-bmq2yp2lz-af7b6a56cb.webp",1,0,0],"dark-world-bmq2ypmaj":["media/full/dark-world-bmq2ypmaj-fce0513a71.webp",1,0,0],"dark-world-bmq2yul15":["media/full/dark-world-bmq2yul15-5aa58ffd4a.webp",1,0,0],"dark-world-bmq2yykuy":["media/full/dark-world-bmq2yykuy-487f0a65f4.webp",1,0,0],"dark-world-bmq2z0wn6":["media/full/dark-world-bmq2z0wn6-f8b6c6f27c.webp",1,0,0],"dark-world-bmq2z3nc3":["media/full/dark-world-bmq2z3nc3-1f09fb3a06.webp",1,0,0],"dark-world-bmq2z5g09":["media/full/dark-world-bmq2z5g09-aaa1c8fd60.webp",1,0,0],"epipe-bmqdqrcu8":["media/full/epipe-bmqdqrcu8-ca8172b9ba.webp",1,0,0],"epipe-bmqdtla0o":["media/full/epipe-bmqdtla0o-1d3d56e16e.webp",1,0,0],"forward-march-bmqbdqtd3":["media/full/forward-march-bmqbdqtd3-bc9b5aaf7e.webp",1,0,0],"forward-march-bmqbdxaoa":["media/full/forward-march-bmqbdxaoa-141f5c0387.webp",1,0,0],"forward-march-bmqc801sn":["media/full/forward-march-bmqc801sn-afa9618537.webp",1,0,0],"forward-march-bmqc80eqx":["media/full/forward-march-bmqc80eqx-afa9618537.webp",1,0,0],"forward-march-bmqc80hrr":["media/full/forward-march-bmqc80hrr-100faa7c8e.webp",1,0,0],"forward-march-bmqc824xl":["media/full/forward-march-bmqc824xl-2f50911f47.webp",1,0,0],"forward-march-bmqc82lsj":["media/full/forward-march-bmqc82lsj-bf4f6d2d92.webp",1,0,0],"forward-march-bmqc87a76":["media/full/forward-march-bmqc87a76-100faa7c8e.webp",1,0,0],"forward-march-bmqc87yjr":["media/full/forward-march-bmqc87yjr-1f905347b5.webp",1,0,0],"hero-1":["media/full/hero-1-035b8d4fb0.webp",1,0,0],"hero-2":["media/full/hero-2-a66d6218a5.webp",1,0,0],"hero-3":["media/full/hero-3-3dff212367.webp",1,0,0],"hero-4":["media/full/hero-4-8d3073dd89.webp",1,0,0],"hero-5":["media/full/hero-5-136ea6ffee.webp",1,0,0],"home-logo":["media/full/home-logo-84d3961aa1.webp",1,0,0],"home-new-mq6uqjq1":["media/full/home-new-mq6uqjq1-3dff212367.webp",1,0,0],"into-unknown-bmqcsrux1":["media/full/into-unknown-bmqcsrux1-281ba79551.webp",1,0,0],"into-unknown-bmqcsyvrp":["media/full/into-unknown-bmqcsyvrp-cb77278960.webp",1,0,0],"into-unknown-bmqctalt7":["media/full/into-unknown-bmqctalt7-1c489ca174.webp",1,0,0],"into-unknown-bmqctbj65":["media/full/into-unknown-bmqctbj65-642e771351.webp",1,0,0],"into-unknown-bmqctm5rz":["media/full/into-unknown-bmqctm5rz-9418feaf78.webp",1,0,0],"into-unknown-bmqdhbcus":["media/full/into-unknown-bmqdhbcus-874a974b67.webp",1,0,0],"into-unknown-bmqdhcgz6":["media/full/into-unknown-bmqdhcgz6-307ab2a9df.webp",1,0,0],"into-unknown-bmqdhcl7h":["media/full/into-unknown-bmqdhcl7h-4e057cba47.webp",1,0,0],"into-unknown-bmqdhna4o":["media/full/into-unknown-bmqdhna4o-f998b7c7dd.webp",1,0,0],"into-unknown-bmqdilc7f":["media/full/into-unknown-bmqdilc7f-b7141f8c21.webp",1,0,0],"into-unknown-bmqdis10b":["media/full/into-unknown-bmqdis10b-534550dced.webp",1,0,0],"into-unknown-bmqdisakf":["media/full/into-unknown-bmqdisakf-3e046ec2fb.webp",1,0,0],"into-unknown-bmqdiswac":["media/full/into-unknown-bmqdiswac-afeaec9662.webp",1,0,0],"little-did-they-know-bmpwjj14d":["media/full/little-did-they-know-bmpwjj14d-92d32c14c0.webp",1,0,0],"little-did-they-know-bmq487jf1":["media/full/little-did-they-know-bmq487jf1-92d32c14c0.webp",1,0,0],"little-did-they-know-bmq48bzte":["media/full/little-did-they-know-bmq48bzte-8a0c9e667a.webp",1,0,0],"little-did-they-know-bmq48cho3":["media/full/little-did-they-know-bmq48cho3-4686683486.webp",1,0,0],"little-did-they-know-bmq48cwkl":["media/full/little-did-they-know-bmq48cwkl-dc18e61c26.webp",1,0,0],"little-did-they-know-bmq48ebzz":["media/full/little-did-they-know-bmq48ebzz-4b78140d49.webp",1,0,0],"new-mq6uqjq1-bmqbdfqtc":["media/full/new-mq6uqjq1-bmqbdfqtc-3dff212367.webp",1,0,0],"new-mq6uqjq1-bmqbdjefb":["media/full/new-mq6uqjq1-bmqbdjefb-f0f46a2f8a.webp",1,0,0],"new-mq6uqjq1-bmqbdjh9b":["media/full/new-mq6uqjq1-bmqbdjh9b-0e8b9d613f.webp",1,0,0],"new-mq6uqjq1-bmqbdlm7d":["media/full/new-mq6uqjq1-bmqbdlm7d-73e8bbe4be.webp",1,0,0],"new-mq6uqjq1-bmqbdmntn":["media/full/new-mq6uqjq1-bmqbdmntn-454fd44967.webp",1,0,0],"new-mq6uqjq1-bmqbdmy5f":["media/full/new-mq6uqjq1-bmqbdmy5f-b250fc9717.webp",1,0,0],"no-records-bmq9rwkxu":["media/full/no-records-bmq9rwkxu-10c196fd36.webp",1,0,0],"no-records-bmqbc8plc":["media/full/no-records-bmqbc8plc-9ca9b2db07.webp",1,0,0],"no-records-bmqbc9t9n":["media/full/no-records-bmqbc9t9n-841b4d8d48.webp",1,0,0],"no-records-bmqbccgc5":["media/full/no-records-bmqbccgc5-28e7a51225.webp",1,0,0],"no-records-bmqbck6yz":["media/full/no-records-bmqbck6yz-9fa4a0f7aa.webp",1,0,0],"no-records-bmqbcmdp5":["media/full/no-records-bmqbcmdp5-5b4c9f1aff.webp",1,0,0],"no-records-bmqbcmrp6":["media/full/no-records-bmqbcmrp6-b5284d9cc7.webp",1,0,0],"no-records-bmqbcmyys":["media/full/no-records-bmqbcmyys-dea50981eb.webp",1,0,0],"no-records-bmqbcxxu0":["media/full/no-records-bmqbcxxu0-c6de0ad5c4.webp",1,0,0],"no-records-bmqbczwsj":["media/full/no-records-bmqbczwsj-9f12825d6a.webp",1,0,0],"no-records-bmqbczzvb":["media/full/no-records-bmqbczzvb-0310bf7182.webp",1,0,0],"notes-on-air-bmpx1qqql":["media/full/notes-on-air-bmpx1qqql-f7621ba9c8.webp",1,0,0],"notes-on-air-bmpx1s6x7":["media/full/notes-on-air-bmpx1s6x7-09b822cd24.webp",1,0,0],"notes-on-air-bmpx1slnu":["media/full/notes-on-air-bmpx1slnu-13585b82c8.webp",1,0,0],"notes-on-air-bmpx1ztbi":["media/full/notes-on-air-bmpx1ztbi-308c6978a2.webp",1,0,0],"notes-on-air-bmpx2003b":["media/full/notes-on-air-bmpx2003b-e89b7315b9.webp",1,0,0],"one-and-many-bmq9ryqi0":["media/full/one-and-many-bmq9ryqi0-3c63f12f3e.webp",1,0,0],"one-and-many-bmqdmx9zw":["media/full/one-and-many-bmqdmx9zw-5078677349.webp",1,0,0],"one-and-many-bmqdn19hc":["media/full/one-and-many-bmqdn19hc-9f749c3843.webp",1,0,0],"one-and-many-bmqdn1pqh":["media/full/one-and-many-bmqdn1pqh-12047cfea7.webp",1,0,0],"one-and-many-bmqdnislk":["media/full/one-and-many-bmqdnislk-e47f958192.webp",1,0,0],"one-and-many-bmqdnkfbn":["media/full/one-and-many-bmqdnkfbn-6dabafc24d.webp",1,0,0],"one-and-many-bmqdnp0qi":["media/full/one-and-many-bmqdnp0qi-f2982c42f2.webp",1,0,0],"one-and-many-bmqdnrr98":["media/full/one-and-many-bmqdnrr98-e964fe29fe.webp",1,0,0],"one-and-many-bmqdnzxdy":["media/full/one-and-many-bmqdnzxdy-34dc3435cb.webp",1,0,0],"one-and-many-bmqdo03lv":["media/full/one-and-many-bmqdo03lv-c2a6bda998.webp",1,0,0],"skin-body-i-bmqdwhje6":["media/full/skin-body-i-bmqdwhje6-7b9e5fe865.webp",1,0,0],"skin-body-i-bmqdxagyc":["media/full/skin-body-i-bmqdxagyc-ca2940fdbd.webp",1,0,0],"subsoil-bmqdq7ug4":["media/full/subsoil-bmqdq7ug4-f503579ceb.webp",1,0,0],"tapestry-studio-bmqdtq24t":["media/full/tapestry-studio-bmqdtq24t-3b94b9523a.webp",1,0,0],"three-seas-bmqdw96k4":["media/full/three-seas-bmqdw96k4-7b9e5fe865.webp",1,0,0],"translated-bmqdvf8d7":["media/full/translated-bmqdvf8d7-f80ef1999f.webp",1,0,0],"trash-bmq3i6ez8":["media/full/trash-bmq3i6ez8-035b8d4fb0.webp",1,0,0],"trash-bmq3i7t9l":["media/full/trash-bmq3i7t9l-1674b8847a.webp",1,0,0],"trash-bmq3i9gs8":["media/full/trash-bmq3i9gs8-8f67bb7b26.webp",1,0,0],"trash-bmq3i9qo7":["media/full/trash-bmq3i9qo7-f87cd21f90.webp",1,0,0],"trash-bmq3iaz2l":["media/full/trash-bmq3iaz2l-3b0721b3c2.webp",1,0,0],"trash-bmq3ibvsp":["media/full/trash-bmq3ibvsp-423762d5ae.webp",1,0,0],"trash-bmq3icagx":["media/full/trash-bmq3icagx-634671424a.webp",1,0,0],"trash-bmq3ie8ky":["media/full/trash-bmq3ie8ky-f9f3106367.webp",1,0,0],"trash-bmq3if6d8":["media/full/trash-bmq3if6d8-891d70417f.webp",1,0,0],"trash-bmq3ifd9r":["media/full/trash-bmq3ifd9r-b617d429ef.webp",1,0,0],"trash-bmq3igamo":["media/full/trash-bmq3igamo-f5095c8373.webp",1,0,0]};</script>
+  <script src="image-slot.js?v=7"></script>
 
-  <script src="app.js?v=de925d65ec"></script>
+  <script src="app.js?v=35a78fb626"></script>
 </body>
 </html>

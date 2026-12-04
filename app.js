@@ -447,6 +447,14 @@ function Home({
   const [i, setI] = React.useState(0);
   const [paused, setPaused] = React.useState(false); // file dragged over the stage
   const [hover, setHover] = React.useState(false); // mouse over the image
+  // Phones: each new picture shows in its own colours for a moment, then
+  // eases into the orange duotone (CSS keys off .is-toned, mobile only).
+  const [toned, setToned] = React.useState(false);
+  React.useEffect(() => {
+    setToned(false);
+    const t = setTimeout(() => setToned(true), 1600);
+    return () => clearTimeout(t);
+  }, [i]);
   const stageRef = React.useRef(null);
   const dragDepth = React.useRef(0);
   // Safety net: any drop / drag end anywhere un-pauses the rotation.
@@ -500,7 +508,7 @@ function Home({
     className: "hm-link",
     onClick: () => go("contact")
   }, "Contact"))), /*#__PURE__*/React.createElement("div", {
-    className: "home-stage" + (hover && !editing && !paused ? " is-hover" : "") + (paused ? " is-drag" : ""),
+    className: "home-stage" + (hover && !editing && !paused ? " is-hover" : "") + (paused ? " is-drag" : "") + (toned ? " is-toned" : ""),
     ref: stageRef,
     onDragEnter: () => {
       dragDepth.current++;
@@ -543,6 +551,9 @@ function Home({
     onMouseLeave: () => setHover(false),
     onClick: () => go("detail", current.id)
   }, /*#__PURE__*/React.createElement("span", {
+    className: "home-cap",
+    key: current.id
+  }, /*#__PURE__*/React.createElement("span", {
     className: "home-ttl"
   }, current.title), discLines.length > 0 && /*#__PURE__*/React.createElement("span", {
     className: "home-sub"
@@ -551,7 +562,7 @@ function Home({
     className: "home-sub-line"
   }, l))), current.year && /*#__PURE__*/React.createElement("span", {
     className: "home-sub home-yr"
-  }, current.year)))));
+  }, current.year))))));
 }
 window.Home = Home;
 
@@ -1286,7 +1297,9 @@ function MediaGrid({
         4: "80%",
         5: "76%"
       };
-      const mwKey = b.mobileWidth || (isVert ? 3 : 1);
+      // Text (and text-link) blocks always run the full width, as wide as
+      // the pictures (W1); only pictures / videos can be narrower.
+      const mwKey = isImg || isVid ? b.mobileWidth || (isVert ? 3 : 1) : 1;
       const widthPct = MW[mwKey] || "100%";
       const style = {
         width: widthPct,
@@ -1498,9 +1511,11 @@ function formatLocation(loc) {
     className: "loc"
   }, /*#__PURE__*/React.createElement("span", {
     className: "loc-venue"
-  }, venue.toUpperCase()), rest && /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("span", {
+  }, venue.toUpperCase()), rest && /*#__PURE__*/React.createElement(React.Fragment, null, " ", /*#__PURE__*/React.createElement("span", {
+    className: "loc-rest"
+  }, /*#__PURE__*/React.createElement("span", {
     className: "loc-dot"
-  }, " \u2022 "), rest));
+  }, "\u2022 "), rest)));
 }
 
 // Editable — an uncontrolled contentEditable field. Seeds its text from `value` and
@@ -1561,6 +1576,26 @@ function Detail({
 }) {
   const p = project;
   const gw = tweaks && tweaks.gridWidth || 1400;
+  // When the venue doesn't fit beside the year it starts a new line; then the
+  // "|" after the year is dropped (measured with it shown, so it can't flicker).
+  const metaRef = React.useRef(null);
+  React.useLayoutEffect(() => {
+    const el = metaRef.current;
+    if (!el) return;
+    const check = () => {
+      const yr = el.firstElementChild,
+        loc = el.querySelector(".loc");
+      el.classList.remove("loc-wrapped");
+      if (yr && loc && loc.offsetTop > yr.offsetTop + 4) el.classList.add("loc-wrapped");
+    };
+    check();
+    const ro = window.ResizeObserver ? new ResizeObserver(check) : null;
+    if (ro) ro.observe(el);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(check);
+    return () => {
+      if (ro) ro.disconnect();
+    };
+  }, [p.id, p.year, p.location, editing]);
   const change = onHeaderChange || (() => {});
 
   // Links. Every project page carries // saltonline.org by default; if the project's
@@ -1646,11 +1681,12 @@ function Detail({
       disciplines: v
     })
   })) : /*#__PURE__*/React.createElement("div", {
-    className: "detail-meta"
+    className: "detail-meta",
+    ref: metaRef
   }, /*#__PURE__*/React.createElement("span", null, p.year), p.location && /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("span", {
-    className: "sep"
+    className: "sep sep-loc"
   }, "|"), formatLocation(p.location)), p.disciplines && /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("span", {
-    className: "sep"
+    className: "sep sep-disc"
   }, "|"), /*#__PURE__*/React.createElement("span", {
     className: "disc"
   }, String(p.disciplines).replace(/\b\w/g, c => c.toUpperCase())))), editing ? /*#__PURE__*/React.createElement("div", {
@@ -3059,7 +3095,7 @@ function GridTweaks({
     setExportStatus('Preparing…');
     try {
       const r = await actions.exportUpdate(withPreviews, t => setExportStatus(t));
-      setExportStatus('done:' + r.files + ' files' + (r.images ? ' · ' + r.images + ' new/changed image' + (r.images > 1 ? 's' : '') : ''));
+      setExportStatus('done:' + r.files + ' files' + (r.images ? ' · ' + r.images + ' new/changed image' + (r.images > 1 ? 's' : '') : '') + (r.parts > 1 ? ' · ' + r.parts + ' zips — upload them one by one, part 1 first (GitHub takes 100 files at a time)' : ''));
     } catch (e) {
       setExportStatus('error:' + (e && e.message || e));
     }
@@ -3728,6 +3764,8 @@ function GridTweaks({
     const rr = String(selected.ratio || "3/2").split("/").map(Number);
     const isVert = (selected.type === "image" || selected.type === "video") && rr[1] > rr[0];
     const curMW = selected.mobileWidth || (isVert ? 3 : 1);
+    // texts are always full width (as wide as the pictures)
+    if (selected.type !== "image" && selected.type !== "video") return null;
     return /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement(TweakSelect, {
       label: "Mobile width",
       value: "W" + curMW,
@@ -4694,6 +4732,7 @@ async function sriOf(url) {
   }
 }
 const EXPORTED_THUMBS_KEY = "atelier:exported-thumbs:v1";
+const EXPORTED_FILES_KEY = "atelier:exported-files:v1";
 // Short content hash for file names / cache-busting (falls back to FNV-1a).
 async function shortHash(text) {
   try {
@@ -4706,6 +4745,46 @@ async function shortHash(text) {
     }
     return h.toString(16);
   }
+}
+
+// ── Logo glide between pages ──
+// Whenever the logo sits at a different size / place on the next page (home's
+// large logo ↔ the small corner logo on Works / projects, the centred one on
+// About / Contact, the shrunk header after scrolling…), it glides from where
+// it was to where it now is — growing or shrinking — instead of jumping.
+function visibleLogo() {
+  const els = document.querySelectorAll(".hm-logo, .topbar-logo");
+  for (const el of els) {
+    const r = el.getBoundingClientRect();
+    if (r.width > 0 && r.height > 0 && el.getClientRects().length) return el;
+  }
+  return null;
+}
+function captureLogo() {
+  const el = visibleLogo();
+  window.__logoFrom = el ? el.getBoundingClientRect() : null;
+}
+function animateLogo() {
+  const from = window.__logoFrom;
+  window.__logoFrom = null;
+  const el = visibleLogo();
+  if (!from || !el || !el.animate) return;
+  try {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  } catch (e) {}
+  const to = el.getBoundingClientRect();
+  const dx = from.left + from.width / 2 - (to.left + to.width / 2);
+  const dy = from.top + from.height / 2 - (to.top + to.height / 2);
+  const k = from.width / (to.width || 1);
+  if (Math.abs(dx) < 2 && Math.abs(dy) < 2 && Math.abs(k - 1) < 0.02) return;
+  el.animate([{
+    transform: "translate(" + dx + "px," + dy + "px) scale(" + k + ")"
+  }, {
+    transform: "none"
+  }], {
+    duration: 650,
+    easing: "cubic-bezier(.33,0,.2,1)"
+  });
 }
 function isRoutedSite() {
   try {
@@ -4997,15 +5076,37 @@ function App() {
   pageRef.current = page;
   const selRef = React.useRef(selId);
   selRef.current = selId;
+  const leaveRef = React.useRef(0);
   const go = (p, id) => {
-    popRef.current = false;
-    // Leaving a project for Works → the list scrolls back to that project.
-    if (p === "projects" && pageRef.current === "detail") window.__worksReturnTo = routeMerged && routeMerged.id || selRef.current;
-    if (id) setSelId(id);
-    setPage(p);
-    setSelBlock(null);
-    window.scrollTo(0, 0);
+    const doGo = () => {
+      leaveRef.current = 0;
+      popRef.current = false;
+      // Leaving a project for Works → the list scrolls back to that project.
+      if (p === "projects" && pageRef.current === "detail") window.__worksReturnTo = routeMerged && routeMerged.id || selRef.current;
+      captureLogo();
+      if (id) setSelId(id);
+      setPage(p);
+      setSelBlock(null);
+      window.scrollTo(0, 0);
+      document.body.classList.remove("page-leaving");
+    };
+    // The page you leave fades out (~0.2 s) before the next one fades in, so
+    // nothing vanishes in one cut. The logo stays put and glides instead.
+    let reduce = false;
+    try {
+      reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    } catch (e) {}
+    if (reduce || t.editLayout) {
+      clearTimeout(leaveRef.current);
+      return doGo();
+    }
+    document.body.classList.add("page-leaving");
+    clearTimeout(leaveRef.current);
+    leaveRef.current = setTimeout(doGo, 220);
   };
+  React.useLayoutEffect(() => {
+    animateLogo();
+  }, [page]);
   const isInfoPage = page === "about" || page === "contact";
   const infoBase = isInfoPage ? INFO_PAGES.find(ip => ip.id === page) : null;
   // selId can be an id or (from a shared link) an address slug — resolve either.
@@ -5046,6 +5147,7 @@ function App() {
     const onPop = () => {
       const r = parseRoute(location.pathname, location.search);
       if (r.page === "projects" && pageRef.current === "detail") window.__worksReturnTo = selRef.current;
+      captureLogo();
       popRef.current = true;
       setPage(r.page);
       setSelId(r.selId);
@@ -5152,6 +5254,52 @@ function App() {
     }
     out.newThumbs = newThumbs;
 
+    // ── Speed 3: every picture as its own file (media/full/<slot>-<hash>.<ext>),
+    // straight from the stored image (no re-encoding). The browser loads them
+    // lazily and caches them, instead of downloading big base64 text files.
+    // Only new or changed ones go into the zip; the list is written into every page.
+    const files = {},
+      newFiles = {};
+    let knownFiles = {};
+    try {
+      knownFiles = JSON.parse(localStorage.getItem(EXPORTED_FILES_KEY)) || {};
+    } catch (e) {}
+    const shardNames = store ? (await store.listFiles()).filter(f => f !== store.indexFile) : [];
+    let nShard = 0;
+    for (const fn of shardNames) {
+      nShard++;
+      if (onStatus && nShard % 8 === 1) onStatus("Picture files " + nShard + "/" + shardNames.length + "…");
+      try {
+        const fr = await fetch(fn, {
+          cache: "no-store"
+        });
+        if (!fr.ok) continue;
+        const j = JSON.parse(await fr.text()) || {};
+        for (const sid of Object.keys(j)) {
+          let v = j[sid];
+          if (typeof v === "string") v = {
+            u: v
+          };
+          const m = v && /^data:image\/(webp|jpeg|jpg|png|gif|avif);base64,/i.exec(v.u || "");
+          if (!m) continue;
+          const ext = {
+            jpeg: "jpg"
+          }[m[1].toLowerCase()] || m[1].toLowerCase();
+          const b64 = v.u.slice(m[0].length);
+          const path = "media/full/" + sid.replace(/[^a-z0-9_-]/gi, "_") + "-" + (await shortHash(b64)) + "." + ext;
+          if (!knownFiles[path]) {
+            out.push({
+              path,
+              b64
+            });
+            newFiles[path] = 1;
+          }
+          files[sid] = [path, Number(v.s) || 1, Number(v.x) || 0, Number(v.y) || 0];
+        }
+      } catch (e) {}
+    }
+    out.newFiles = newFiles;
+
     // The live page template: production React (smaller, faster), no Babel,
     // one compiled app.js, and the hover-picture list for image-slot.js.
     const REACT = "https://unpkg.com/react@18.3.1/umd/react.production.min.js";
@@ -5167,7 +5315,7 @@ function App() {
       if (!firstBabel) return "";
       firstBabel = false;
       return '<script src="app.js?v=' + appVer + '"></script>\n';
-    }).replace(/<script src="image-slot\.js[^"]*"><\/script>/i, m => "<script>window.__IMG_THUMBS=" + JSON.stringify(thumbs).replace(/</g, "\\u003c") + ";</script>\n  " + m);
+    }).replace(/<script src="image-slot\.js[^"]*"><\/script>/i, m => "<script>window.__IMG_THUMBS=" + JSON.stringify(thumbs).replace(/</g, "\\u003c") + ";window.__IMG_FILES=" + JSON.stringify(files).replace(/</g, "\\u003c") + ";</script>\n  " + m);
     if (firstBabel || !/app\.js\?v=/.test(tpl)) throw new Error("Could not prepare the page template.");
     // Preview pictures: og/<slug>.jpg per project.
     const ogOk = {};
@@ -5620,22 +5768,36 @@ function App() {
         } catch (e) {}
       }
       say("Zipping…");
-      const zip = makeZip(files);
+      // GitHub's upload page takes at most 100 files at a time, so a big update
+      // is split into several zips (pictures first, pages + code in the last
+      // one) — upload them one after another, in order.
+      const MAX = 95;
+      const media = files.filter(f => /^media\//.test(f.path)),
+        rest = files.filter(f => !/^media\//.test(f.path));
+      const groups = [];
+      for (let i = 0; i < media.length; i += MAX) groups.push(media.slice(i, i + MAX));
+      for (let i = 0; i < rest.length; i += MAX) groups.push(rest.slice(i, i + MAX));
+      if (!groups.length) groups.push([]);
       const d = new Date(),
         pad = n => String(n).padStart(2, "0");
-      const name = "site-update-" + d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()) + "-" + pad(d.getHours()) + pad(d.getMinutes()) + ".zip";
-      const url = URL.createObjectURL(zip);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = name;
-      document.body.appendChild(a);
-      a.click();
-      setTimeout(() => {
-        try {
-          document.body.removeChild(a);
-        } catch (e) {}
-        URL.revokeObjectURL(url);
-      }, 1000);
+      const stamp = "site-update-" + d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()) + "-" + pad(d.getHours()) + pad(d.getMinutes());
+      for (let g = 0; g < groups.length; g++) {
+        const zip = makeZip(groups[g]);
+        const name = stamp + (groups.length > 1 ? "-part" + (g + 1) + "of" + groups.length : "") + ".zip";
+        const url = URL.createObjectURL(zip);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = name;
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(() => {
+          try {
+            document.body.removeChild(a);
+          } catch (e) {}
+          URL.revokeObjectURL(url);
+        }, 4000);
+        if (g < groups.length - 1) await new Promise(r => setTimeout(r, 900));
+      }
       try {
         localStorage.setItem(EXPORTED_KEY, JSON.stringify(Object.assign(record, packed)));
       } catch (e) {}
@@ -5645,10 +5807,16 @@ function App() {
           kt = JSON.parse(localStorage.getItem(EXPORTED_THUMBS_KEY)) || {};
         } catch (e) {}
         localStorage.setItem(EXPORTED_THUMBS_KEY, JSON.stringify(Object.assign(kt, files.newThumbs || {})));
+        let kf = {};
+        try {
+          kf = JSON.parse(localStorage.getItem(EXPORTED_FILES_KEY)) || {};
+        } catch (e) {}
+        localStorage.setItem(EXPORTED_FILES_KEY, JSON.stringify(Object.assign(kf, files.newFiles || {})));
       } catch (e) {}
       return {
         files: files.length,
-        images: Object.keys(packed).length
+        images: Object.keys(packed).length,
+        parts: groups.length
       };
     }
   };

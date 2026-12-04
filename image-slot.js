@@ -76,9 +76,14 @@
   // page as window.__IMG_THUMBS = { slotId: [url, s, x, y] }. A slot with the
   // data-thumb attribute shows its copy and never fetches the full shard
   // (unless the copy fails to load). The editor has no list → unchanged.
+  // Also on the live site: every picture as its own file, listed by the page as
+  // window.__IMG_FILES = { slotId: [url, s, x, y] } — fetched lazily by the
+  // browser and cached, instead of the big base64 shard. Thumbs win for
+  // data-thumb slots; anything missing falls back to the shard.
   const thumbFor = (el) => {
-    const m = window.__IMG_THUMBS;
-    return (m && el.id && !el._thumbFailed && el.hasAttribute('data-thumb') && m[el.id]) || null;
+    if (!el.id || el._thumbFailed) return null;
+    const t = window.__IMG_THUMBS, f = window.__IMG_FILES;
+    return (t && el.hasAttribute('data-thumb') && t[el.id]) || (f && f[el.id]) || null;
   };
 
   const subs = new Set();
@@ -128,7 +133,7 @@
     // Background legacy load: when it resolves, re-notify so any slot still
     // relying on the legacy fallback (no shard yet) fills in.
     loadLegacy().then(function () { subs.forEach((fn) => fn()); });
-    s.loadP = fetch(fileFor(store), { cache: window.__IMG_THUMBS ? 'default' : 'no-cache' })
+    s.loadP = fetch(fileFor(store), { cache: (window.__IMG_THUMBS || window.__IMG_FILES) ? 'default' : 'no-cache' })
       .then((r) => (r.ok ? r.json() : null)).catch(() => null)
       .then(applyShard)
       .catch(function (err) {
@@ -703,6 +708,7 @@
       let stored = th ? { u: th[0], s: th[1], x: th[2], y: th[3] }
         : (this.id ? getSlot(this._storeName(), this.id) : this._local);
       if (!th && stored && stored.u && !/^data:image\//i.test(stored.u)) stored = null;
+      if (th) { this._img.loading = 'lazy'; this._img.decoding = 'async'; }
       if (th && !this._thumbWatch) {
         // The copy is missing on the server → fall back to the full picture.
         this._thumbWatch = true;
