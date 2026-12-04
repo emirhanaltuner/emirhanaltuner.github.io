@@ -283,6 +283,7 @@
     .work-preview image-slot::part(empty){opacity:0}
   }
   @media (max-width:1100px), (hover:none), (pointer:coarse){ .work-preview{display:none} }
+  @media (min-width:1101px){ .work-thumb{display:none} }
   /* Works background glow: two fixed layers behind everything, cross-fading */
   .works-bg{position:fixed;inset:0;z-index:-1;pointer-events:none}
   .works-bg > div{position:absolute;inset:0;opacity:0;transition:opacity 1.3s ease;background-repeat:no-repeat}
@@ -553,15 +554,36 @@
     .hm-link:hover{opacity:.6}
     .projects{width:100%;max-width:100%;padding:26px 25px 0}
     .works2{width:100%}
-    /* Works ledger on mobile: ONE fixed row per project — title (truncates with
-       … if long) + year, both on screen, no horizontal scroll. Overrides the
-       desktop inline width:500px on the title and translateX(100px) on the year
-       that were pushing the year off-screen. Tags hidden (shown on detail). */
-    .work-row{grid-template-columns:minmax(0,1fr) auto;padding:13px 0;gap:14px;align-items:baseline}
-    .w-ttl{width:auto !important;min-width:0;overflow:hidden;text-overflow:ellipsis;
-           white-space:nowrap;font-size:15px}
-    .w-yr{transform:none !important;text-align:right !important;white-space:nowrap;font-size:15px}
-    .w-tags{display:none}
+    /* Works ledger on mobile (after Studio Kader's index): each project is a
+       stacked block — the title large in Zodiak Light (wraps freely), then
+       the year and the tags small underneath — between orange hairlines. */
+    .works2{border-top:1px solid var(--orange)}
+    .work-row{display:flex;flex-direction:column;align-items:flex-start;gap:0;
+              padding:14px 0 18px;border-bottom:1px solid var(--orange)}
+    .work-row .w-meta{display:contents}
+    .w-ttl{width:auto !important;min-width:0;font-family:var(--font-serif);font-weight:300;
+           font-size:clamp(34px,10.5vw,46px);line-height:1.04;letter-spacing:.005em;white-space:normal}
+    .work-row > .w-ttl{color:var(--ink-brown);font-size:clamp(34px,10.5vw,46px)}
+    .work-row .w-yr,.work-row .w-tags{transform:none !important;text-align:left !important;font-size:14px;
+              font-weight:400;line-height:1.35;color:var(--ink-brown);opacity:.72;width:auto;justify-self:auto}
+    /* scroll-active row (the one crossing mid-screen): slides right, orange italic */
+    .work-row > .w-ttl{transition:transform .5s cubic-bezier(.2,.7,.2,1),color .3s ease}
+    .work-row.is-active > .w-ttl{transform:translateX(18px);font-style:italic;color:var(--orange)}
+    /* its picture, as a thumbnail pinned bottom-right */
+    .work-thumb{position:fixed;right:14px;bottom:14px;z-index:15;width:min(50vw,340px);aspect-ratio:3/2;
+                pointer-events:none;opacity:0;transform:translateY(10px) scale(.96);
+                transition:opacity .35s ease,transform .45s cubic-bezier(.2,.7,.2,1);
+                box-shadow:0 22px 60px -12px rgba(232,74,26,.22),0 6px 18px -6px rgba(232,74,26,.14)}
+    .work-thumb.on{opacity:1;transform:none}
+    .work-thumb image-slot{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;
+                transition:opacity .35s ease}
+    .work-thumb image-slot.on{opacity:1}
+    .work-thumb image-slot::part(frame){background:transparent}
+    .work-thumb image-slot::part(ring){display:none}
+    .work-thumb image-slot::part(empty){opacity:0}
+    .work-thumb image-slot:not([data-filled]){visibility:hidden}
+    .work-row .w-yr{margin-top:10px}
+    .work-row .w-tags{display:block;margin-top:2px}
     .wrap-wide{padding:0 25px}
     .wrap-wide.detail-wide{padding-top:26px}
     /* Project detail: drop the title block a bit further below the sticky topbar
@@ -617,7 +639,7 @@
     .page-projects .topbar-center,.page-detail .topbar-center{display:flex;flex-wrap:wrap;justify-content:center;
       align-items:baseline;gap:8px 14px;width:100%;margin-top:22px;padding-top:0;
       border-top:none;animation:hmLinksIn .45s ease .18s both}
-    .page-projects .topbar-center .tf,.page-detail .topbar-center .tf{font-size:.92rem}
+    .page-projects .topbar-center .tf,.page-detail .topbar-center .tf{font-size:.92rem;color:var(--ink-brown)}
     .page-projects .topbar-center .caret,.page-detail .topbar-center .caret{display:none}
     @keyframes logoUpShrink{
       from{transform:translateY(24px) scale(1.7);opacity:0}
@@ -752,6 +774,6 @@
   <script>window.__IMG_THUMBS={"translated-bmqdvf8d7":["media/translated-bmqdvf8d7-47ef648ad3.webp",1,0,0],"forward-march-bmqbdqtd3":["media/forward-march-bmqbdqtd3-633bc88739.webp",1,0,0],"notes-on-air-bmpx1qqql":["media/notes-on-air-bmpx1qqql-0de3ec8443.webp",1,0,0],"three-seas-bmqdw96k4":["media/three-seas-bmqdw96k4-b6fc3b003d.webp",1,0,0],"no-records-bmqbc8plc":["media/no-records-bmqbc8plc-2b8a3bf948.webp",1,0,0],"one-and-many-bmqdmx9zw":["media/one-and-many-bmqdmx9zw-6305aab0a4.webp",1,0,0],"90s-onstage-bmq3m0sf5":["media/90s-onstage-bmq3m0sf5-7dee58affe.webp",1,0,0],"trash-bmq3i6ez8":["media/trash-bmq3i6ez8-00e7a3d082.webp",1,0,0],"little-did-they-know-bmq487jf1":["media/little-did-they-know-bmq487jf1-9731d483b0.webp",1,0,0],"breaking-dam-bmqdoxc54":["media/breaking-dam-bmqdoxc54-8ef2dbee09.webp",1,0,0],"subsoil-bmqdq7ug4":["media/subsoil-bmqdq7ug4-60086a6b3b.webp",1,0,0],"epipe-bmqdqrcu8":["media/epipe-bmqdqrcu8-c5c75d21ce.webp",1,0,0],"tapestry-studio-bmqdtq24t":["media/tapestry-studio-bmqdtq24t-77520c33c2.webp",1,0,0],"dark-world-bmpwrp7dt":["media/dark-world-bmpwrp7dt-a80ff7be97.webp",1,0,0],"into-unknown-bmqcsyvrp":["media/into-unknown-bmqcsyvrp-39923dbf54.webp",1,0,0],"skin-body-i-bmqdxagyc":["media/skin-body-i-bmqdxagyc-e1a12f2e91.webp",1,0,0],"climavore-bmq46cbld":["media/climavore-bmq46cbld-84c8532045.webp",1,0,0],"new-mq6uqjq1-bmqbdfqtc":["media/new-mq6uqjq1-bmqbdfqtc-c0498c73ab.webp",1,0,0]};</script>
   <script src="image-slot.js?v=6"></script>
 
-  <script src="app.js?v=179e4b7289"></script>
+  <script src="app.js?v=6516a04293"></script>
 </body>
 </html>

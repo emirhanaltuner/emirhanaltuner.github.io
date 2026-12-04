@@ -163,7 +163,7 @@ function TopBar({
       if (setFilter) setFilter("all");
       go("projects");
     }
-  }, /*#__PURE__*/React.createElement("span", null, "works"), /*#__PURE__*/React.createElement("span", {
+  }, /*#__PURE__*/React.createElement("span", null, "Works"), /*#__PURE__*/React.createElement("span", {
     className: "mm-caret" + (projOpen ? " open" : ""),
     onClick: e => {
       e.stopPropagation();
@@ -178,10 +178,10 @@ function TopBar({
   }, label))), /*#__PURE__*/React.createElement("button", {
     className: "mm-item",
     onClick: () => goM("about")
-  }, "about"), /*#__PURE__*/React.createElement("button", {
+  }, "About"), /*#__PURE__*/React.createElement("button", {
     className: "mm-item",
     onClick: () => goM("contact")
-  }, "contact"));
+  }, "Contact"));
 
   // label whose width is reserved at bold, so the active state never shifts neighbors
   const Label = ({
@@ -448,13 +448,13 @@ function Home({
       if (setFilter) setFilter("all");
       go("projects");
     }
-  }, "works"), /*#__PURE__*/React.createElement("button", {
+  }, "Works"), /*#__PURE__*/React.createElement("button", {
     className: "hm-link",
     onClick: () => go("about")
-  }, "about"), /*#__PURE__*/React.createElement("button", {
+  }, "About"), /*#__PURE__*/React.createElement("button", {
     className: "hm-link",
     onClick: () => go("contact")
-  }, "contact"))), /*#__PURE__*/React.createElement("div", {
+  }, "Contact"))), /*#__PURE__*/React.createElement("div", {
     className: "home-stage" + (hover && !editing && !paused ? " is-hover" : "") + (paused ? " is-drag" : ""),
     ref: stageRef,
     onDragEnter: () => {
@@ -719,7 +719,72 @@ function Projects({
   // Preload: shortly after the page opens, mount every listed project's
   // preview picture in the (hidden) preview box, a few at a time from the top
   // of the list down, so hovering shows it at once instead of fetching then.
-  const slotKey = editing || !enabled ? "" : rows.map(p => previewSlotId(p, layouts)).filter(Boolean).join("|");
+  // Phones / narrow screens: no hover, so the row crossing the middle of the
+  // screen while you scroll becomes the "active" one (title slides right,
+  // orange italic) and its picture shows as a thumbnail bottom-right.
+  const mobile = React.useMemo(() => {
+    try {
+      return !enabled && window.matchMedia("(max-width: 1100px)").matches;
+    } catch (e) {
+      return false;
+    }
+  }, [enabled]);
+  const listRef = React.useRef(null);
+  const [activeId, setActiveId] = React.useState(null);
+  const rowIds = rows.map(p => p.id).join("|");
+  React.useEffect(() => {
+    if (!mobile || editing) {
+      setActiveId(null);
+      return;
+    }
+    let raf = 0;
+    const pick = () => {
+      raf = 0;
+      const list = listRef.current;
+      if (!list) return;
+      // The "reading line" sits mid-screen, drifting up near the top of the
+      // page and down near the end, so the first and last projects can
+      // become active too.
+      const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      const prog = Math.min(1, Math.max(0, window.scrollY / max));
+      const mid = window.innerHeight * (0.3 + 0.55 * prog);
+      let best = null,
+        bestD = Infinity;
+      list.querySelectorAll(".work-row[data-pid]").forEach(el => {
+        const r = el.getBoundingClientRect();
+        if (r.bottom < 0 || r.top > window.innerHeight) return;
+        const d = mid >= r.top && mid <= r.bottom ? 0 : Math.min(Math.abs(r.top - mid), Math.abs(r.bottom - mid));
+        if (d < bestD) {
+          bestD = d;
+          best = el.getAttribute("data-pid");
+        }
+      });
+      setActiveId(best);
+    };
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(pick);
+    };
+    pick();
+    window.addEventListener("scroll", onScroll, {
+      passive: true
+    });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+      if (raf) cancelAnimationFrame(raf);
+    };
+  }, [mobile, editing, rowIds]);
+  // A new active row also cross-fades the background glow, like a hover does.
+  React.useEffect(() => {
+    if (activeId && activeId !== lastRow.current) {
+      lastRow.current = activeId;
+      nextBg();
+    }
+  }, [activeId]);
+  const activeProject = activeId ? rows.find(p => p.id === activeId) : null;
+  const activeSlot = activeProject ? previewSlotId(activeProject, layouts) : null;
+  const slotKey = editing || !(enabled || mobile) ? "" : rows.map(p => previewSlotId(p, layouts)).filter(Boolean).join("|");
   React.useEffect(() => {
     if (!slotKey) return;
     const queue = slotKey.split("|");
@@ -749,13 +814,15 @@ function Projects({
   return /*#__PURE__*/React.createElement("div", {
     className: "projects fade"
   }, /*#__PURE__*/React.createElement("div", {
-    className: "works2"
+    className: "works2",
+    ref: listRef
   }, rows.map(p => {
     const draft = isPublished && !isPublished(p);
     const slot = previewSlotId(p, layouts);
     return /*#__PURE__*/React.createElement("div", {
-      className: "work-row" + (draft ? " is-draft" : ""),
+      className: "work-row" + (draft ? " is-draft" : "") + (p.id === activeId ? " is-active" : ""),
       key: p.id,
+      "data-pid": p.id,
       onClick: () => go("detail", p.id),
       onMouseEnter: () => enter(slot, p.id),
       onMouseLeave: () => setHoverSlot(null)
@@ -791,7 +858,18 @@ function Projects({
     position: "50% 50%",
     "data-thumb": "",
     class: id === hoverSlot ? "on" : ""
-  })))), document.body));
+  })))), document.body), mobile && !editing && ReactDOM.createPortal(/*#__PURE__*/React.createElement("div", {
+    className: "work-thumb" + (activeSlot ? " on" : ""),
+    "aria-hidden": "true"
+  }, seen.map(id => /*#__PURE__*/React.createElement("image-slot", {
+    key: id,
+    id: id,
+    shape: "rect",
+    fit: "cover",
+    position: "50% 50%",
+    "data-thumb": "",
+    class: id === activeSlot ? "on" : ""
+  }))), document.body));
 }
 window.Projects = Projects;
 
@@ -4602,7 +4680,7 @@ function describeProject(p, layout) {
 function pageHtml(template, o) {
   const url = SITE_URL + o.path;
   const img = o.image ? SITE_URL + "/" + o.image : "";
-  const meta = ['<base href="/" />', "<title>" + escHtml(o.title) + "</title>", '<meta name="description" content="' + escHtml(o.desc) + '" />', o.noindex ? '<meta name="robots" content="noindex" />' : '<link rel="canonical" href="' + url + '" />', '<meta property="og:type" content="website" />', '<meta property="og:site_name" content="' + SITE_NAME + '" />', '<meta property="og:title" content="' + escHtml(o.title) + '" />', '<meta property="og:description" content="' + escHtml(o.desc) + '" />', '<meta property="og:url" content="' + url + '" />', img ? '<meta property="og:image" content="' + img + '" />' : "", img && /\.jpg$/.test(img) ? '<meta property="og:image:width" content="' + OG_W + '" /><meta property="og:image:height" content="' + OG_H + '" />' : "", '<meta name="twitter:card" content="' + (img ? "summary_large_image" : "summary") + '" />'].filter(Boolean).join("\n");
+  const meta = ['<base href="/" />', "<title>" + escHtml(o.title) + "</title>", '<meta name="description" content="' + escHtml(o.desc) + '" />', o.noindex ? '<meta name="robots" content="noindex" />' : '<link rel="canonical" href="' + url + '" />', '<meta property="og:type" content="website" />', '<meta property="og:site_name" content="' + SITE_NAME + '" />', '<meta property="og:title" content="' + escHtml(o.title) + '" />', '<meta property="og:description" content="' + escHtml(o.desc) + '" />', '<meta property="og:url" content="' + url + '" />', img ? '<meta property="og:image" content="' + img + '" />' : "", img && /\.jpg$/.test(img) ? '<meta property="og:image:width" content="' + OG_W + '" /><meta property="og:image:height" content="' + OG_H + '" />' : "", '<meta name="twitter:card" content="' + (img ? "summary_large_image" : "summary") + '" />', o.ld ? '<script type="application/ld+json">' + JSON.stringify(o.ld).replace(/</g, "\\u003c") + "</script>" : ""].filter(Boolean).join("\n");
   const html = template.replace(/<base[^>]*>\s*/i, "").replace(/<title>[\s\S]*?<\/title>\s*/i, "");
   // Right after <meta charset> (which must stay first), else right after <head>.
   if (/<meta charset[^>]*>/i.test(html)) return html.replace(/<meta charset[^>]*>/i, m => m + "\n" + meta);
@@ -4969,11 +5047,58 @@ function App() {
       path: file,
       text: pageHtml(tpl, o)
     });
+    // Hidden "who is this" card for Google (schema.org Person + WebSite), on the
+    // home and About pages. The description is the About text's first sentence
+    // and the profiles are the Instagram / LinkedIn links on the Contact page,
+    // so it stays in step with what you write there.
+    const blocksText = pid => (lay[pid] || (INFO_PAGES.find(x => x.id === pid) || {}).layout || []).filter(b => b.type === "text").map(b => [].concat(b.body || []).join("\n"));
+    const aboutHtml = blocksText("about")[0] || "";
+    const firstSentence = (stripHtml(aboutHtml).match(/^.*?[.!?](\s|$)/) || [stripHtml(aboutHtml)])[0].trim();
+    const sameAs = [...new Set(blocksText("contact").concat(blocksText("about")).join("\n").match(/https?:\/\/(?:www\.)?(?:instagram\.com|linkedin\.com)\/[^"'\s<>]+/gi) || [])];
+    const PERSON_ID = SITE_URL + "/#person";
+    const personLd = {
+      "@context": "https://schema.org",
+      "@graph": [{
+        "@type": "Person",
+        "@id": PERSON_ID,
+        name: SITE_NAME,
+        url: SITE_URL + "/",
+        description: firstSentence || SITE_DESC,
+        jobTitle: "Exhibition Designer, Scenographer and Researcher",
+        worksFor: {
+          "@type": "Organization",
+          name: "SALT",
+          url: "https://saltonline.org"
+        },
+        address: {
+          "@type": "PostalAddress",
+          addressLocality: "Istanbul",
+          addressCountry: "TR"
+        },
+        knowsAbout: ["Exhibition design", "Scenography", "Spatial design", "Communication design", "Curatorial research"],
+        ...(OG_DEFAULT ? {
+          image: SITE_URL + "/" + OG_DEFAULT
+        } : {}),
+        ...(sameAs.length ? {
+          sameAs
+        } : {})
+      }, {
+        "@type": "WebSite",
+        "@id": SITE_URL + "/#website",
+        url: SITE_URL + "/",
+        name: SITE_NAME,
+        publisher: {
+          "@id": PERSON_ID
+        },
+        inLanguage: "en"
+      }]
+    };
     add("index.html", {
       path: "/",
       title: SITE_NAME,
       desc: SITE_DESC,
-      image: OG_DEFAULT
+      image: OG_DEFAULT,
+      ld: personLd
     });
     add("404.html", {
       path: "/",
@@ -4995,7 +5120,17 @@ function App() {
       desc: describeProject({
         title: "About"
       }, aboutLayout),
-      image: OG_DEFAULT
+      image: OG_DEFAULT,
+      ld: {
+        ...personLd,
+        "@graph": [personLd["@graph"][0], {
+          "@type": "ProfilePage",
+          url: SITE_URL + "/about/",
+          mainEntity: {
+            "@id": PERSON_ID
+          }
+        }]
+      }
     });
     add("contact/index.html", {
       path: "/contact/",
