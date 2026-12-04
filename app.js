@@ -5138,6 +5138,14 @@ function App() {
         if (firstSyncRef.current || popRef.current) history.replaceState(null, "", target);else history.pushState(null, "", target);
       } catch (e) {}
     }
+    // Count each page change in GoatCounter (it counts the first load itself).
+    if (!firstSyncRef.current && target !== cur) {
+      try {
+        if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({
+          path: target
+        });
+      } catch (e) {}
+    }
     firstSyncRef.current = false;
     popRef.current = false;
   }, [page, selId, filter, routeMissing, hydrated, routeMerged && projectSlug(routeMerged)]);
@@ -5311,12 +5319,14 @@ function App() {
     const reactTag = await tag(REACT),
       reactDomTag = await tag(REACT_DOM);
     let firstBabel = true;
-    const tpl = srcTpl.replace(/<script[^>]*\/react@[^"']*\/umd\/react\.development\.js[^>]*><\/script>/i, () => reactTag).replace(/<script[^>]*\/react-dom@[^"']*\/umd\/react-dom\.development\.js[^>]*><\/script>/i, () => reactDomTag).replace(/<script[^>]*@babel\/standalone[^>]*><\/script>\s*/i, "").replace(/<script\b[^>]*type=["']text\/babel["'][^>]*>[\s\S]*?<\/script>\s*/gi, () => {
+    let tpl = srcTpl.replace(/<script[^>]*\/react@[^"']*\/umd\/react\.development\.js[^>]*><\/script>/i, () => reactTag).replace(/<script[^>]*\/react-dom@[^"']*\/umd\/react-dom\.development\.js[^>]*><\/script>/i, () => reactDomTag).replace(/<script[^>]*@babel\/standalone[^>]*><\/script>\s*/i, "").replace(/<script\b[^>]*type=["']text\/babel["'][^>]*>[\s\S]*?<\/script>\s*/gi, () => {
       if (!firstBabel) return "";
       firstBabel = false;
       return '<script src="app.js?v=' + appVer + '"></script>\n';
     }).replace(/<script src="image-slot\.js[^"]*"><\/script>/i, m => "<script>window.__IMG_THUMBS=" + JSON.stringify(thumbs).replace(/</g, "\\u003c") + ";window.__IMG_FILES=" + JSON.stringify(files).replace(/</g, "\\u003c") + ";</script>\n  " + m);
     if (firstBabel || !/app\.js\?v=/.test(tpl)) throw new Error("Could not prepare the page template.");
+    // Visitor counter (GoatCounter) — live site only, so editing here isn't counted.
+    tpl = tpl.replace(/<\/head>/i, '<script data-goatcounter="https://emirhanportfolio.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>\n</head>');
     // Preview pictures: og/<slug>.jpg per project.
     const ogOk = {};
     for (const p of pub) {
