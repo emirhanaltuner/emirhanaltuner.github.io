@@ -874,6 +874,11 @@ function Projects({
   }, [activeId]);
   const activeProject = activeId ? rows.find(p => p.id === activeId) : null;
   const activeSlot = activeProject ? previewSlotId(activeProject, layouts) : null;
+  // Make sure the active project's picture is mounted right away (don't wait
+  // for the background preload to reach it).
+  React.useEffect(() => {
+    if (activeSlot) setSeen(s => s.includes(activeSlot) ? s : [...s, activeSlot]);
+  }, [activeSlot]);
   const slotKey = editing || !(enabled || mobile) ? "" : rows.map(p => previewSlotId(p, layouts)).filter(Boolean).join("|");
   React.useEffect(() => {
     if (!slotKey) return;
@@ -958,7 +963,11 @@ function Projects({
     fit: "cover",
     position: "50% 50%",
     "data-thumb": "",
-    class: id === activeSlot ? "on" : ""
+    class: id === activeSlot ? "on" : "",
+    style: {
+      opacity: id === activeSlot ? 1 : 0,
+      zIndex: id === activeSlot ? 2 : 1
+    }
   }))), document.body));
 }
 window.Projects = Projects;
@@ -4651,8 +4660,17 @@ function toThumbWebp(src, max) {
         c.width = Math.max(1, Math.round(img.naturalWidth * k));
         c.height = Math.max(1, Math.round(img.naturalHeight * k));
         c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
-        const u = c.toDataURL("image/webp", 0.82);
-        resolve(/^data:image\/webp/.test(u) ? u.split(",")[1] : null);
+        // WebP where the browser can encode it; Safari can't, so JPEG there.
+        let u = c.toDataURL("image/webp", 0.82),
+          ext = "webp";
+        if (!/^data:image\/webp/.test(u)) {
+          u = c.toDataURL("image/jpeg", 0.84);
+          ext = "jpg";
+        }
+        resolve(/^data:image\/(webp|jpeg)/.test(u) ? {
+          b64: u.split(",")[1],
+          ext
+        } : null);
       } catch (e) {
         resolve(null);
       }
@@ -5116,14 +5134,16 @@ function App() {
           u: v
         };
         if (!v || !/^data:image\//i.test(v.u || "")) continue;
-        const path = "media/" + slot.replace(/[^a-z0-9_-]/gi, "_") + "-" + (await shortHash(txt)) + ".webp";
-        if (!knownThumbs[path]) {
+        const base = "media/" + slot.replace(/[^a-z0-9_-]/gi, "_") + "-" + (await shortHash(txt));
+        let path = knownThumbs[base + ".webp"] ? base + ".webp" : knownThumbs[base + ".jpg"] ? base + ".jpg" : null;
+        if (!path) {
           if (onStatus) onStatus("Hover picture: " + stripHtml(p.title) + "…");
-          const b64 = await toThumbWebp(v.u, 1280);
-          if (!b64) continue;
+          const th = await toThumbWebp(v.u, 1280);
+          if (!th) continue;
+          path = base + "." + th.ext;
           out.push({
             path,
-            b64
+            b64: th.b64
           });
           newThumbs[path] = 1;
         }
