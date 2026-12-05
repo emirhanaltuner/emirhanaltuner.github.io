@@ -87,6 +87,18 @@ function TopBar({
   React.useEffect(() => {
     setPickOpen(false);
   }, [page, filter]);
+  // Tap anywhere outside the category menu closes it (and doesn't open a project).
+  React.useEffect(() => {
+    if (!pickOpen) return;
+    const onDown = e => {
+      if (e.target.closest && e.target.closest(".proj-pick")) return;
+      e.preventDefault();
+      e.stopPropagation();
+      setPickOpen(false);
+    };
+    document.addEventListener("click", onDown, true);
+    return () => document.removeEventListener("click", onDown, true);
+  }, [pickOpen]);
   // Add a subtle border when page is scrolled
   // Toggle a hairline/pin state once the page is scrolled. Re-run on every page
   // change so a stale `.scrolled` from a previous page is cleared the moment a
@@ -826,12 +838,20 @@ function Projects({
         setActiveId(hold.id);
         return;
       }
-      // The "reading line" sits mid-screen, drifting up near the top of the
-      // page and down near the end, so the first and last projects can
-      // become active too.
+      // The "reading line" is the middle of the screen; at the very end of the
+      // page the last project is the active one.
       const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-      const prog = Math.min(1, Math.max(0, window.scrollY / max));
-      const mid = window.innerHeight * (0.3 + 0.55 * prog);
+      if (window.scrollY >= max - 4) {
+        const rowsEl = list.querySelectorAll(".work-row[data-pid]");
+        const last = rowsEl[rowsEl.length - 1];
+        if (last) {
+          setActiveId(last.getAttribute("data-pid"));
+          return;
+        }
+      }
+      // Near the top the line starts higher (so the first projects, which can
+      // never reach the middle, get their turn) and settles at mid-screen.
+      const mid = window.innerHeight * (0.24 + 0.26 * Math.min(1, window.scrollY / (window.innerHeight * 0.45)));
       let best = null,
         bestD = Infinity;
       if (window.scrollY < 8) {
@@ -856,6 +876,18 @@ function Projects({
     const onScroll = () => {
       if (!raf) raf = requestAnimationFrame(pick);
     };
+    // Rows that can never be centred (the first few) don't snap, so the top of
+    // the list scrolls freely; the rest settle with the active row mid-screen.
+    const markSnap = () => {
+      const list = listRef.current;
+      if (!list) return;
+      list.querySelectorAll(".work-row[data-pid]").forEach(el => {
+        const docCenter = el.getBoundingClientRect().top + window.scrollY + el.offsetHeight / 2;
+        el.classList.toggle("no-snap", docCenter < window.innerHeight / 2 + 4);
+      });
+    };
+    markSnap();
+    window.addEventListener("resize", markSnap);
     pick();
     window.addEventListener("scroll", onScroll, {
       passive: true
@@ -864,6 +896,7 @@ function Projects({
     return () => {
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onScroll);
+      window.removeEventListener("resize", markSnap);
       if (raf) cancelAnimationFrame(raf);
     };
   }, [mobile, editing, rowIds]);
