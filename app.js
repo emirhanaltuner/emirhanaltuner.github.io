@@ -133,7 +133,8 @@ function TopBar({
         if (!cats.some(c => catTagMatch(c, tag))) extra.add(tag);
       });
     });
-    return [["all", "selected"], ...cats.map(c => [c, c]), ...[...extra].sort().map(t => [t, t])];
+    // "all" = Featured (the selected projects); "everything" = All projects
+    return [["all", "selected"], ["everything", "all"], ...cats.map(c => [c, c]), ...[...extra].sort().map(t => [t, t])];
   }, [projects, filterOrder]);
   const simple = [["projects", "works"], ["about", "about"], ["contact", "contact"]];
   const mode = page === "home" ? "home" : page === "about" || page === "contact" ? "info" : "filter"; // projects + detail
@@ -541,6 +542,7 @@ function Home({
     return /*#__PURE__*/React.createElement("image-slot", _extends({
       key: p.id,
       id: "home-" + p.id,
+      alt: "Emirhan Altuner, " + String(p.title || "").replace(/<[^>]*>/g, ""),
       shape: "rect",
       fit: "cover",
       position: "50% 50%"
@@ -668,7 +670,7 @@ function worksBgGradient(color, angle) {
 // The Works list for a filter, in display order — shared with the project
 // page's previous / next links so they step through exactly this list.
 function worksList(projects, filter, isPublished, editing) {
-  return projects.filter(p => filter === "all" ? p.selected !== false : window.catMatches ? window.catMatches(filter, p) : (p.disciplines || p.tags || "").toLowerCase().includes(filter))
+  return projects.filter(p => filter === "everything" ? true : filter === "all" ? p.selected !== false : window.catMatches ? window.catMatches(filter, p) : (p.disciplines || p.tags || "").toLowerCase().includes(filter))
   // Drafts ("Show in website" off) are hidden from the live ledger. In Edit mode they
   // stay listed (marked "draft") so you can reach and keep working on them.
   .filter(p => editing || (isPublished ? isPublished(p) : true))
@@ -774,7 +776,9 @@ function Projects({
       guard = 0;
     do {
       color = WORKS_BG_COLORS[Math.floor(Math.random() * WORKS_BG_COLORS.length)];
-      const d = Math.floor(Math.random() * WORKS_BG_DIRS.length),
+      // phones: the glow always rises from the bottom edge, so the strip under
+      // Safari's bottom bar can carry the same colour (see below)
+      const d = mobileRef.current ? 2 : Math.floor(Math.random() * WORKS_BG_DIRS.length),
         [lo, hi] = WORKS_BG_DIRS[d];
       at = Math.round(lo + Math.random() * (hi - lo));
       key = color + "|" + d;
@@ -786,6 +790,22 @@ function Projects({
     outgoing.classList.remove("on");
     st.active = 1 - st.active;
     st.key = key;
+    // Safari (iPhone) never draws fixed layers under its bottom bar — it shows
+    // the page's own background there. Give the page the glow's bottom colour
+    // (92% of it over the cream) so the gradient appears to run to the edge.
+    if (mobileRef.current) {
+      const h = color.replace("#", ""),
+        mix = (i, c) => Math.round(parseInt(h.slice(i, i + 2), 16) * 0.92 + c * 0.08);
+      const bottom = "rgb(" + mix(0, 245) + "," + mix(2, 240) + "," + mix(4, 235) + ")";
+      document.documentElement.style.backgroundColor = bottom;
+      document.body.style.backgroundColor = "transparent"; // let the page canvas show (the glow layer covers the screen itself)
+    }
+  }, []);
+  const mobileRef = React.useRef(false);
+  // leaving Works: the page goes back to plain cream
+  React.useEffect(() => () => {
+    document.documentElement.style.backgroundColor = "";
+    document.body.style.backgroundColor = "";
   }, []);
   React.useEffect(() => {
     nextBg();
@@ -804,6 +824,7 @@ function Projects({
       return false;
     }
   }, [enabled]);
+  mobileRef.current = mobile;
   const listRef = React.useRef(null);
   const holdRef = React.useRef(null); // {id, until}: keep the returned-to row active briefly
   // Back from a project page: land on that project's row, not the top.
@@ -822,6 +843,7 @@ function Projects({
     }
   }, []);
   const [activeId, setActiveId] = React.useState(null);
+  const startLine = React.useRef(null);
   const rowIds = rows.map(p => p.id).join("|");
   React.useEffect(() => {
     if (!mobile || editing) {
@@ -851,11 +873,23 @@ function Projects({
       }
       // Near the top the line starts higher (so the first projects, which can
       // never reach the middle, get their turn) and settles at mid-screen.
-      const mid = window.innerHeight * (0.24 + 0.26 * Math.min(1, window.scrollY / (window.innerHeight * 0.45)));
+      // After the first project's 100px, the line starts on the 2nd project and
+      // eases down to mid-screen over ~0.6 screen of scrolling, so the first
+      // projects don't flick past too quickly.
+      if (startLine.current == null) {
+        const r2 = list.querySelectorAll(".work-row[data-pid]")[1];
+        // layout position (offsetTop ignores the entrance animation's offset)
+        let top = 0;
+        for (let e = r2; e; e = e.offsetParent) top += e.offsetTop;
+        // just inside the 2nd project's top once those first 100px are scrolled
+        startLine.current = r2 ? Math.min(window.innerHeight * 0.5, top + r2.offsetHeight * 0.12 - 100) : window.innerHeight * 0.3;
+      }
+      const k = Math.min(1, Math.max(0, window.scrollY - 100) / (window.innerHeight * 1.2));
+      const mid = startLine.current + (window.innerHeight * 0.5 - startLine.current) * k;
       let best = null,
         bestD = Infinity;
-      if (window.scrollY < 8) {
-        // at the very top the first project is the active one
+      if (window.scrollY < 100) {
+        // the first ~100px of scrolling keep the first project active
         const first = list.querySelector(".work-row[data-pid]");
         if (first) {
           setActiveId(first.getAttribute("data-pid"));
@@ -887,6 +921,52 @@ function Projects({
       if (raf) cancelAnimationFrame(raf);
     };
   }, [mobile, editing, rowIds]);
+  // Phones: a title that would wrap onto two lines once it turns italic
+  // (italic Medium is wider) is set on two lines from the start, broken at the
+  // same place, so nothing jumps when a project becomes the active one.
+  React.useLayoutEffect(() => {
+    if (!mobile) return;
+    const fit = () => {
+      const list = listRef.current;
+      if (!list) return;
+      list.querySelectorAll(".work-row > .w-ttl").forEach(el => {
+        el.style.maxWidth = "";
+        const cs = getComputedStyle(el);
+        const measure = (style, weight, text) => {
+          const probe = document.createElement("span");
+          probe.textContent = text == null ? el.textContent : text;
+          probe.style.cssText = "position:absolute;visibility:hidden;white-space:nowrap;font-style:" + style + ";font-weight:" + weight + ";font-family:" + cs.fontFamily + ";font-size:" + cs.fontSize + ";letter-spacing:" + cs.letterSpacing;
+          document.body.appendChild(probe);
+          const w = probe.offsetWidth;
+          probe.remove();
+          return w;
+        };
+        const avail = el.parentElement.clientWidth - 4;
+        const regW = measure("normal", cs.fontWeight),
+          itW = measure("italic", 500);
+        const regLines = Math.ceil(regW / avail),
+          itLines = Math.ceil(itW / avail);
+        // regular would sit on fewer lines than italic → break it where the
+        // italic breaks: the width of italic's first line ("Little Did They")
+        // — so both read "Little Did They / Know".
+        if (regLines < itLines) {
+          const words = el.textContent.trim().split(/\s+/);
+          let firstW = 0;
+          for (let k = 1; k < words.length; k++) {
+            const w = measure("italic", 500, words.slice(0, k).join(" "));
+            if (w > avail) break;
+            firstW = w;
+          }
+          if (firstW) el.style.maxWidth = Math.ceil(firstW) + 3 + "px";
+        }
+      });
+    };
+    fit();
+    window.addEventListener("resize", fit);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+    return () => window.removeEventListener("resize", fit);
+  }, [mobile, rowIds]);
+
   // The background glow changes more calmly on phones: every 3–4 projects
   // you scroll past, not on each one.
   const bgCount = React.useRef({
@@ -1004,6 +1084,12 @@ function Projects({
 window.Projects = Projects;
 
 ;/* ── MediaGrid.jsx ── */
+// Alt text for a picture (not shown on the page) — "Emirhan Altuner, <project>",
+// read by screen readers and image search.
+function imgAlt(project) {
+  const t = String(project && project.title || "").replace(/<[^>]*>/g, "").trim();
+  return "Emirhan Altuner" + (t ? ", " + t : "");
+}
 // MediaGrid — the 2D coordinate grid for a project page.
 // Block types: image (drop slot), text (prose), link (clickable text → URL), video.
 //
@@ -1338,6 +1424,7 @@ function MediaGrid({
         }
       }, /*#__PURE__*/React.createElement("image-slot", {
         id: project.id + "-" + b.id,
+        alt: imgAlt(project),
         shape: "rounded",
         radius: "2",
         "data-store-width": "2200",
@@ -1447,6 +1534,7 @@ function MediaGrid({
       }
     }, /*#__PURE__*/React.createElement("image-slot", {
       id: project.id + "-" + b.id,
+      alt: imgAlt(project),
       shape: "rounded",
       radius: "2",
       "data-store-width": "2200",
@@ -2500,1329 +2588,8 @@ Object.assign(window, {
 });
 
 ;/* ── GridTweaks.jsx ── */
-// GridTweaks — the Tweaks panel for the project-page grid system.
-// Global grid controls (overlay, coordinates, columns, width, row height) plus an
-// Edit-mode section with add/copy/reset and a per-block inspector. The panel only
-// shows when the host activates Tweaks; grid editing applies to the open project.
-// Box widths: 100 → 1400px in 50px steps, so text/image/video blocks can be any size.
-const TWK_WIDTHS = [];
-for (let w = 100; w <= 1400; w += 50) TWK_WIDTHS.push(String(w));
-// Media frames (shared by IMAGE and VIDEO so the two always offer the same set).
-// Square, then the common photographic ratios in horizontal AND vertical form,
-// the SALT poster proportions (117/83, 83/117), then panoramic strips 2:1–10:1
-// and their vertical counterparts 1:2–1:10.
-const MEDIA_RATIOS = ["1/1", "3/2", "2/3", "4/3", "3/4", "5/4", "4/5", "7/5", "5/7", "16/9", "9/16", "117/83", "83/117", "21/9", "16/6", "2/1", "1/2", "3/1", "1/3", "4/1", "1/4", "5/1", "1/5", "6/1", "1/6", "7/1", "1/7", "8/1", "1/8", "9/1", "1/9", "10/1", "1/10"];
-const VID_RATIOS = MEDIA_RATIOS;
-const IMG_RATIOS = MEDIA_RATIOS;
-// RichTextField — textarea + a small formatting toolbar. Selecting text and tapping a
-// control wraps it in semantic HTML (the text block renders body via innerHTML, so the
-// preview updates live). Curated brand-leaning colors + an optional hex input.
-const TEXT_COLORS = [{
-  name: "Ink",
-  hex: "#1a1a1a"
-}, {
-  name: "Vermilion",
-  hex: "#e84a1a"
-}, {
-  name: "Warm grey",
-  hex: "#7a736c"
-}, {
-  name: "Terracotta",
-  hex: "#9c4a2a"
-}, {
-  name: "Cream",
-  hex: "#f5f0eb"
-}];
-// Normalize a typed link target the same way the grid does: keep absolute / mailto /
-// tel / anchor as-is, otherwise assume https://.
-function normHref(h) {
-  const s = (h || "").trim();
-  if (!s) return "";
-  if (/^(https?:\/\/|mailto:|tel:|\/|#)/i.test(s)) return s;
-  return "https://" + s;
-}
-function RichTextField({
-  value,
-  onChange
-}) {
-  const ref = React.useRef(null);
-  const pending = React.useRef(null);
-  const [hex, setHex] = React.useState("");
-  // Inline-link editor: capture the selection range when the Link button is tapped,
-  // then collect a URL in a small field before wrapping the words in an <a>.
-  const [linkSel, setLinkSel] = React.useState(null); // [start, end] or null
-  const [linkUrl, setLinkUrl] = React.useState("");
-  const linkInputRef = React.useRef(null);
-
-  // Restore the selection after the parent re-renders the textarea with new markup.
-  React.useLayoutEffect(() => {
-    if (pending.current != null && ref.current) {
-      const [s, e] = pending.current;
-      ref.current.focus();
-      ref.current.setSelectionRange(s, e);
-      pending.current = null;
-    }
-  }, [value]);
-  const wrap = (open, close) => {
-    const ta = ref.current;
-    if (!ta) return;
-    const full = ta.value,
-      s = ta.selectionStart,
-      e = ta.selectionEnd;
-    const next = full.slice(0, s) + open + full.slice(s, e) + close + full.slice(e);
-    // keep the same text selected (now sitting inside the new tags)
-    pending.current = s === e ? [s + open.length, s + open.length] : [s + open.length, e + open.length];
-    onChange(next);
-  };
-  const btn = {
-    flex: "0 0 auto",
-    minWidth: 28,
-    height: 26,
-    padding: "0 7px",
-    cursor: "pointer",
-    border: "1px solid var(--border)",
-    borderRadius: 4,
-    background: "var(--bg)",
-    color: "var(--text-dark)",
-    fontSize: 12.5,
-    lineHeight: 1,
-    display: "inline-flex",
-    alignItems: "center",
-    justifyContent: "center"
-  };
-  const swatch = c => ({
-    ...btn,
-    minWidth: 22,
-    padding: 0,
-    width: 22,
-    background: c,
-    borderColor: "var(--border)"
-  });
-  const color = c => wrap('<span style="color:' + c + '">', "</span>");
-  // Grab the current selection (a word or few) and open the URL field for it.
-  const openLink = () => {
-    const ta = ref.current;
-    if (!ta) return;
-    const s = ta.selectionStart,
-      e = ta.selectionEnd;
-    if (s === e) return; // need at least one selected word
-    setLinkSel([s, e]);
-    setLinkUrl("");
-  };
-  React.useEffect(() => {
-    if (linkSel && linkInputRef.current) linkInputRef.current.focus();
-  }, [linkSel]);
-  const applyLink = () => {
-    if (!linkSel) return;
-    const href = normHref(linkUrl);
-    if (!href) {
-      setLinkSel(null);
-      return;
-    }
-    const ta = ref.current;
-    const full = ta.value,
-      [s, e] = linkSel;
-    const open = '<a href="' + href + '" target="_blank" rel="noopener noreferrer">';
-    const close = "</a>";
-    const next = full.slice(0, s) + open + full.slice(s, e) + close + full.slice(e);
-    pending.current = [s + open.length, e + open.length];
-    onChange(next);
-    setLinkSel(null);
-    setLinkUrl("");
-  };
-  const applyHex = () => {
-    let h = hex.trim();
-    if (!/^#?[0-9a-fA-F]{3}([0-9a-fA-F]{3})?$/.test(h)) return; // 3- or 6-digit hex only
-    if (h[0] !== "#") h = "#" + h;
-    color(h);
-  };
-  return /*#__PURE__*/React.createElement("div", {
-    className: "twk-row"
-  }, /*#__PURE__*/React.createElement("div", {
-    className: "twk-lbl"
-  }, /*#__PURE__*/React.createElement("span", null, "Text")), /*#__PURE__*/React.createElement("div", {
-    style: {
-      display: "flex",
-      flexWrap: "wrap",
-      gap: 5,
-      marginBottom: 6
-    }
-  }, /*#__PURE__*/React.createElement("button", {
-    type: "button",
-    style: {
-      ...btn,
-      fontWeight: 700
-    },
-    title: "Bold",
-    onMouseDown: e => e.preventDefault(),
-    onClick: () => wrap("<strong>", "</strong>")
-  }, "B"), /*#__PURE__*/React.createElement("button", {
-    type: "button",
-    style: {
-      ...btn,
-      fontStyle: "italic"
-    },
-    title: "Italic",
-    onMouseDown: e => e.preventDefault(),
-    onClick: () => wrap("<em>", "</em>")
-  }, "I"), /*#__PURE__*/React.createElement("button", {
-    type: "button",
-    style: {
-      ...btn,
-      textDecoration: "underline"
-    },
-    title: "Underline",
-    onMouseDown: e => e.preventDefault(),
-    onClick: () => wrap("<u>", "</u>")
-  }, "U"), /*#__PURE__*/React.createElement("button", {
-    type: "button",
-    style: {
-      ...btn,
-      fontWeight: 400
-    },
-    title: "Regular weight",
-    onMouseDown: e => e.preventDefault(),
-    onClick: () => wrap('<span style="font-weight:400">', "</span>")
-  }, "Reg"), /*#__PURE__*/React.createElement("button", {
-    type: "button",
-    style: {
-      ...btn,
-      color: "var(--orange)"
-    },
-    title: "Link selected words",
-    onMouseDown: e => e.preventDefault(),
-    onClick: openLink
-  }, "Link"), TEXT_COLORS.map(c => /*#__PURE__*/React.createElement("button", {
-    key: c.hex,
-    type: "button",
-    style: swatch(c.hex),
-    title: c.name,
-    onMouseDown: e => e.preventDefault(),
-    onClick: () => color(c.hex)
-  }))), linkSel && /*#__PURE__*/React.createElement("div", {
-    style: {
-      display: "flex",
-      gap: 5,
-      marginBottom: 6,
-      alignItems: "center"
-    }
-  }, /*#__PURE__*/React.createElement("input", {
-    ref: linkInputRef,
-    type: "text",
-    value: linkUrl,
-    placeholder: "https://\u2026 (or mailto:)",
-    spellCheck: false,
-    onChange: e => setLinkUrl(e.target.value),
-    onKeyDown: e => {
-      if (e.key === "Enter") {
-        e.preventDefault();
-        applyLink();
-      } else if (e.key === "Escape") {
-        e.preventDefault();
-        setLinkSel(null);
-      }
-    },
-    style: {
-      flex: 1,
-      height: 26,
-      padding: "0 8px",
-      border: "1px solid var(--orange)",
-      borderRadius: 4,
-      background: "var(--bg)",
-      color: "var(--text-dark)",
-      fontSize: 12,
-      fontFamily: "inherit"
-    }
-  }), /*#__PURE__*/React.createElement("button", {
-    type: "button",
-    style: btn,
-    title: "Apply link to selected words",
-    onMouseDown: e => e.preventDefault(),
-    onClick: applyLink
-  }, "Add"), /*#__PURE__*/React.createElement("button", {
-    type: "button",
-    style: btn,
-    title: "Cancel",
-    onMouseDown: e => e.preventDefault(),
-    onClick: () => setLinkSel(null)
-  }, "\u2715")), /*#__PURE__*/React.createElement("div", {
-    style: {
-      display: "flex",
-      gap: 5,
-      marginBottom: 6
-    }
-  }, /*#__PURE__*/React.createElement("input", {
-    type: "text",
-    value: hex,
-    placeholder: "#hex",
-    spellCheck: false,
-    onChange: e => setHex(e.target.value),
-    onKeyDown: e => {
-      if (e.key === "Enter") {
-        e.preventDefault();
-        applyHex();
-      }
-    },
-    style: {
-      flex: 1,
-      height: 26,
-      padding: "0 8px",
-      border: "1px solid var(--border)",
-      borderRadius: 4,
-      background: "var(--bg)",
-      color: "var(--text-dark)",
-      fontSize: 12,
-      fontFamily: "inherit"
-    }
-  }), /*#__PURE__*/React.createElement("button", {
-    type: "button",
-    style: btn,
-    title: "Apply hex color to selection",
-    onMouseDown: e => e.preventDefault(),
-    onClick: applyHex
-  }, "Set")), /*#__PURE__*/React.createElement("textarea", {
-    ref: ref,
-    className: "twk-field",
-    style: {
-      height: 96,
-      padding: 8,
-      resize: "vertical",
-      lineHeight: 1.45
-    },
-    value: value,
-    onChange: e => onChange(e.target.value)
-  }), /*#__PURE__*/React.createElement("div", {
-    style: {
-      fontSize: 10.5,
-      opacity: 0.5,
-      padding: "3px 0 0",
-      lineHeight: 1.45
-    }
-  }, "Select text, then tap a control. ", /*#__PURE__*/React.createElement("strong", null, "Link"), " turns the selection into a link; recolor it with a swatch. Blank line = new paragraph."));
-}
-
-// NewProjectModal — modal to create a new project. Collects title, year, and disciplines.
-function NewProjectModal({
-  onClose,
-  onCreate
-}) {
-  const [title, setTitle] = React.useState("");
-  const [year, setYear] = React.useState(String(new Date().getFullYear()));
-  const [disciplines, setDisciplines] = React.useState("");
-  const submit = () => {
-    if (!title.trim()) return;
-    onCreate({
-      title: title.trim(),
-      year: year.trim(),
-      disciplines: disciplines.trim()
-    });
-    onClose();
-  };
-  return /*#__PURE__*/React.createElement("div", {
-    style: {
-      position: "fixed",
-      top: 0,
-      left: 0,
-      right: 0,
-      bottom: 0,
-      background: "rgba(0, 0, 0, 0.5)",
-      display: "flex",
-      alignItems: "center",
-      justifyContent: "center",
-      zIndex: 9999,
-      padding: 20
-    },
-    onClick: e => {
-      if (e.target === e.currentTarget) onClose();
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    style: {
-      background: "var(--bg)",
-      borderRadius: 8,
-      padding: 24,
-      maxWidth: 400,
-      width: "100%",
-      border: "1px solid var(--border)",
-      boxShadow: "0 4px 16px rgba(0, 0, 0, 0.1)"
-    }
-  }, /*#__PURE__*/React.createElement("h2", {
-    style: {
-      margin: "0 0 16px",
-      fontSize: 18,
-      fontWeight: 700,
-      color: "var(--text-dark)"
-    }
-  }, "Create new project"), /*#__PURE__*/React.createElement("div", {
-    style: {
-      display: "flex",
-      flexDirection: "column",
-      gap: 12,
-      marginBottom: 20
-    }
-  }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("label", {
-    style: {
-      display: "block",
-      fontSize: 12,
-      fontWeight: 700,
-      marginBottom: 4,
-      color: "var(--text-dark)"
-    }
-  }, "Title"), /*#__PURE__*/React.createElement("input", {
-    type: "text",
-    placeholder: "Project title",
-    value: title,
-    onChange: e => setTitle(e.target.value),
-    onKeyDown: e => {
-      if (e.key === "Enter") submit();
-    },
-    style: {
-      width: "100%",
-      padding: 8,
-      border: "1px solid var(--border)",
-      borderRadius: 4,
-      background: "var(--bg)",
-      color: "var(--text-dark)",
-      fontSize: 13,
-      fontFamily: "inherit",
-      boxSizing: "border-box"
-    }
-  })), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("label", {
-    style: {
-      display: "block",
-      fontSize: 12,
-      fontWeight: 700,
-      marginBottom: 4,
-      color: "var(--text-dark)"
-    }
-  }, "Year"), /*#__PURE__*/React.createElement("input", {
-    type: "text",
-    placeholder: "2024",
-    value: year,
-    onChange: e => setYear(e.target.value),
-    onKeyDown: e => {
-      if (e.key === "Enter") submit();
-    },
-    style: {
-      width: "100%",
-      padding: 8,
-      border: "1px solid var(--border)",
-      borderRadius: 4,
-      background: "var(--bg)",
-      color: "var(--text-dark)",
-      fontSize: 13,
-      fontFamily: "inherit",
-      boxSizing: "border-box"
-    }
-  })), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("label", {
-    style: {
-      display: "block",
-      fontSize: 12,
-      fontWeight: 700,
-      marginBottom: 4,
-      color: "var(--text-dark)"
-    }
-  }, "Disciplines (comma-separated)"), /*#__PURE__*/React.createElement("input", {
-    type: "text",
-    placeholder: "scenography, production",
-    value: disciplines,
-    onChange: e => setDisciplines(e.target.value),
-    onKeyDown: e => {
-      if (e.key === "Enter") submit();
-    },
-    style: {
-      width: "100%",
-      padding: 8,
-      border: "1px solid var(--border)",
-      borderRadius: 4,
-      background: "var(--bg)",
-      color: "var(--text-dark)",
-      fontSize: 13,
-      fontFamily: "inherit",
-      boxSizing: "border-box"
-    }
-  }))), /*#__PURE__*/React.createElement("div", {
-    style: {
-      display: "flex",
-      gap: 8
-    }
-  }, /*#__PURE__*/React.createElement("button", {
-    type: "button",
-    onClick: onClose,
-    style: {
-      flex: 1,
-      padding: "8px 12px",
-      border: "1px solid var(--border)",
-      borderRadius: 4,
-      background: "var(--bg)",
-      color: "var(--text-dark)",
-      cursor: "pointer",
-      fontSize: 12,
-      fontWeight: 600
-    }
-  }, "Cancel"), /*#__PURE__*/React.createElement("button", {
-    type: "button",
-    onClick: submit,
-    style: {
-      flex: 1,
-      padding: "8px 12px",
-      border: "none",
-      borderRadius: 4,
-      background: "var(--orange)",
-      color: "var(--bg)",
-      cursor: "pointer",
-      fontSize: 12,
-      fontWeight: 600
-    }
-  }, "Create"))));
-}
-window.NewProjectModal = NewProjectModal;
-
-// CategoryRow — one row in the top-bar category-order editor. Reorder arrows, an
-// editable name (commits on blur/Enter), a status badge, and a remove button.
-// An empty name is a "reserved" slot that simply holds its position until you
-// name it (so a future tag lands exactly where you planned).
-function CategoryRow({
-  i,
-  name,
-  total,
-  used,
-  actions
-}) {
-  const [val, setVal] = React.useState(name);
-  React.useEffect(() => {
-    setVal(name);
-  }, [name]);
-  const commit = () => {
-    const v = String(val || "").toLowerCase().trim();
-    if (v !== String(name || "")) actions.renameFilter(i, v);
-  };
-  const empty = !String(name || "").trim();
-  return /*#__PURE__*/React.createElement("div", {
-    style: {
-      display: "flex",
-      alignItems: "center",
-      gap: 5,
-      marginBottom: 5
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    style: {
-      display: "flex",
-      flexDirection: "column",
-      gap: 2
-    }
-  }, /*#__PURE__*/React.createElement("button", {
-    onClick: () => actions.moveFilterUp(i),
-    title: "Move up",
-    style: {
-      background: "none",
-      border: "1px solid #e0c4b8",
-      borderRadius: 3,
-      cursor: "pointer",
-      fontSize: 9,
-      padding: "1px 4px",
-      opacity: i === 0 ? 0.3 : 1
-    }
-  }, "\u25B2"), /*#__PURE__*/React.createElement("button", {
-    onClick: () => actions.moveFilterDown(i),
-    title: "Move down",
-    style: {
-      background: "none",
-      border: "1px solid #e0c4b8",
-      borderRadius: 3,
-      cursor: "pointer",
-      fontSize: 9,
-      padding: "1px 4px",
-      opacity: i === total - 1 ? 0.3 : 1
-    }
-  }, "\u25BC")), /*#__PURE__*/React.createElement("input", {
-    value: val,
-    onChange: e => setVal(e.target.value),
-    onBlur: commit,
-    onKeyDown: e => {
-      if (e.key === "Enter") {
-        commit();
-        e.target.blur();
-      }
-    },
-    placeholder: "empty slot \u2014 type a category\u2026",
-    style: {
-      flex: 1,
-      minWidth: 0,
-      fontSize: 11,
-      padding: "4px 6px",
-      borderRadius: 4,
-      border: "1px solid #e0c4b8",
-      background: "rgba(255,255,255,0.6)",
-      fontFamily: "inherit",
-      color: empty ? "#9c4a2a" : "#1a1a1a",
-      outline: "none"
-    }
-  }), /*#__PURE__*/React.createElement("span", {
-    style: {
-      fontSize: 9,
-      width: 46,
-      textAlign: "center",
-      flexShrink: 0,
-      letterSpacing: ".02em",
-      color: empty ? "#b7a99e" : used ? "#1f8a5b" : "#b7a99e"
-    }
-  }, empty ? "reserved" : used ? "live" : "unused"), /*#__PURE__*/React.createElement("button", {
-    onClick: () => actions.removeFilterSlot(i),
-    title: "Remove slot",
-    style: {
-      background: "none",
-      border: "1px solid #e84a1a",
-      borderRadius: 3,
-      cursor: "pointer",
-      color: "#e84a1a",
-      fontSize: 11,
-      padding: "2px 5px",
-      flexShrink: 0
-    }
-  }, "\u2715"));
-}
-window.CategoryRow = CategoryRow;
-function GridTweaks({
-  page,
-  t,
-  setTweak,
-  selected,
-  actions,
-  copied,
-  projectSelected,
-  onProjectSelectedChange,
-  projectPublished,
-  onProjectPublishedChange,
-  projectHoverImage,
-  onCreateProject,
-  homePinned,
-  allProjects,
-  homeTitleColors,
-  filterOrder
-}) {
-  const onDetail = page === "detail";
-  const onGrid = page === "detail" || page === "about" || page === "contact";
-  const [showNewProjectModal, setShowNewProjectModal] = React.useState(false);
-  const fileInputRef = React.useRef(null);
-  const uploadTargetRef = React.useRef(null);
-
-  // "Download update" state
-  const [withPreviews, setWithPreviews] = React.useState(false);
-  const [exportStatus, setExportStatus] = React.useState(''); // '', progress text, 'done:…', 'error:…'
-  const busy = exportStatus !== '' && !exportStatus.startsWith('done') && !exportStatus.startsWith('error');
-  const handleExport = async () => {
-    if (busy || !actions.exportUpdate) return;
-    setExportStatus('Preparing…');
-    try {
-      const r = await actions.exportUpdate(withPreviews, t => setExportStatus(t));
-      setExportStatus('done:' + r.files + ' files' + (r.images ? ' · ' + r.images + ' new/changed image' + (r.images > 1 ? 's' : '') : '') + (r.parts > 1 ? ' · ' + r.parts + ' zips — upload them one by one, part 1 first (GitHub takes 100 files at a time)' : ''));
-    } catch (e) {
-      setExportStatus('error:' + (e && e.message || e));
-    }
-  };
-
-  // Trigger file picker for a specific project's home slot
-  const pickImageFor = id => {
-    uploadTargetRef.current = id;
-    if (fileInputRef.current) fileInputRef.current.click();
-  };
-  const onFileChosen = e => {
-    const file = e.target.files && e.target.files[0];
-    const id = uploadTargetRef.current;
-    if (!file || !id) return;
-    const slot = document.getElementById("home-" + id);
-    if (slot && typeof slot._ingest === "function") {
-      slot._ingest(file);
-    } else {
-      // If we're not on the home page, navigate there first then retry
-      alert("Go to the home page first, then click 'Change image' again.");
-    }
-    e.target.value = "";
-  };
-
-  // Sorted pinned projects
-  const pinned = homePinned || {};
-  const pinnedIds = Object.entries(pinned).sort((a, b) => a[1] - b[1]).map(([id]) => id);
-  // All projects available to pin (published OR in edit mode)
-  const available = (allProjects || []).filter(p => p.id && p.title);
-  const unpinnedAvailable = available.filter(p => !pinnedIds.includes(p.id));
-
-  // Tags actually used by a project right now — drives the live/unused badge in
-  // the category editor.
-  const usedTags = React.useMemo(() => {
-    const s = new Set();
-    (allProjects || []).forEach(p => {
-      (p.disciplines || p.tags || "").split(",").forEach(tg => {
-        const n = tg.trim().toLowerCase();
-        if (n) s.add(n);
-      });
-    });
-    return s;
-  }, [allProjects]);
-  const catOrder = filterOrder || [];
-  return /*#__PURE__*/React.createElement(TweaksPanel, {
-    title: "Grid"
-  }, /*#__PURE__*/React.createElement("input", {
-    ref: fileInputRef,
-    type: "file",
-    accept: "image/png,image/jpeg,image/webp,image/avif",
-    style: {
-      display: "none"
-    },
-    onChange: onFileChosen
-  }), /*#__PURE__*/React.createElement(TweakSection, {
-    label: "Publish to web"
-  }), /*#__PURE__*/React.createElement("div", {
-    style: {
-      display: 'flex',
-      flexDirection: 'column',
-      gap: 8
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    style: {
-      fontSize: 10.5,
-      fontWeight: 600,
-      opacity: 0.55,
-      letterSpacing: '0.04em',
-      textTransform: 'uppercase'
-    }
-  }, "Step 1 \u2014 Download update"), /*#__PURE__*/React.createElement("label", {
-    style: {
-      fontSize: 11,
-      display: 'flex',
-      alignItems: 'center',
-      gap: 5,
-      cursor: 'pointer'
-    }
-  }, /*#__PURE__*/React.createElement("input", {
-    type: "checkbox",
-    checked: withPreviews,
-    onChange: e => setWithPreviews(e.target.checked),
-    style: {
-      margin: 0
-    }
-  }), "Include link-preview pictures"), /*#__PURE__*/React.createElement("div", {
-    style: {
-      fontSize: 10,
-      opacity: 0.5,
-      lineHeight: 1.6,
-      marginTop: -4
-    }
-  }, "Tick after adding a project or changing a project's first image."), /*#__PURE__*/React.createElement(TweakButton, {
-    label: busy ? '⏳ ' + exportStatus : exportStatus.startsWith('done') ? '✓ Downloaded' : '⬇ Download update (.zip)',
-    onClick: busy ? undefined : handleExport
-  }), exportStatus.startsWith('done') && /*#__PURE__*/React.createElement("div", {
-    style: {
-      fontSize: 10,
-      opacity: 0.6,
-      lineHeight: 1.6
-    }
-  }, exportStatus.slice(5)), exportStatus.startsWith('error') && /*#__PURE__*/React.createElement("div", {
-    style: {
-      fontSize: 10,
-      color: '#c0392b',
-      lineHeight: 1.5
-    }
-  }, exportStatus.slice(6)), /*#__PURE__*/React.createElement("div", {
-    style: {
-      fontSize: 10.5,
-      fontWeight: 600,
-      opacity: 0.55,
-      letterSpacing: '0.04em',
-      textTransform: 'uppercase',
-      marginTop: 4
-    }
-  }, "Step 2 \u2014 Upload to GitHub"), /*#__PURE__*/React.createElement("a", {
-    href: "https://github.com/emirhanaltuner/emirhanaltuner.github.io/upload/main",
-    target: "_blank",
-    rel: "noopener noreferrer",
-    style: {
-      display: 'block',
-      textAlign: 'center',
-      fontSize: 11,
-      fontWeight: 600,
-      padding: '7px 10px',
-      borderRadius: 5,
-      textDecoration: 'none',
-      background: '#1a1a1a',
-      color: '#f5f0eb',
-      cursor: 'pointer'
-    }
-  }, "Open GitHub upload page \u2197"), /*#__PURE__*/React.createElement("div", {
-    style: {
-      fontSize: 10,
-      opacity: 0.5,
-      lineHeight: 1.6
-    }
-  }, "Unzip the download, open the folder, select ", /*#__PURE__*/React.createElement("strong", null, "everything inside"), " (\u2318A) and drag it onto that page \u2192 ", /*#__PURE__*/React.createElement("strong", null, "Commit changes"), ". Site updates in ~1\u20132 min.")), /*#__PURE__*/React.createElement(TweakSection, {
-    label: "Homepage"
-  }), /*#__PURE__*/React.createElement("div", {
-    style: {
-      fontSize: 10.5,
-      opacity: 0.5,
-      marginBottom: 8,
-      lineHeight: 1.5
-    }
-  }, "Go to home page to change images (drag & drop onto the slide). Use the controls below to choose which projects rotate and in what order."), pinnedIds.map((id, idx) => {
-    const proj = available.find(p => p.id === id);
-    if (!proj) return null;
-    return /*#__PURE__*/React.createElement("div", {
-      key: id,
-      style: {
-        display: "flex",
-        alignItems: "center",
-        gap: 5,
-        marginBottom: 5
-      }
-    }, /*#__PURE__*/React.createElement("div", {
-      style: {
-        display: "flex",
-        flexDirection: "column",
-        gap: 2
-      }
-    }, /*#__PURE__*/React.createElement("button", {
-      onClick: () => actions.moveHomeUp(id),
-      style: {
-        background: "none",
-        border: "1px solid #e0c4b8",
-        borderRadius: 3,
-        cursor: "pointer",
-        fontSize: 9,
-        padding: "1px 4px",
-        opacity: idx === 0 ? 0.3 : 1
-      }
-    }, "\u25B2"), /*#__PURE__*/React.createElement("button", {
-      onClick: () => actions.moveHomeDown(id),
-      style: {
-        background: "none",
-        border: "1px solid #e0c4b8",
-        borderRadius: 3,
-        cursor: "pointer",
-        fontSize: 9,
-        padding: "1px 4px",
-        opacity: idx === pinnedIds.length - 1 ? 0.3 : 1
-      }
-    }, "\u25BC")), /*#__PURE__*/React.createElement("div", {
-      style: {
-        flex: 1,
-        fontSize: 11,
-        fontFamily: "inherit",
-        overflow: "hidden",
-        textOverflow: "ellipsis",
-        whiteSpace: "nowrap"
-      }
-    }, idx + 1, ". ", proj.title), /*#__PURE__*/React.createElement("div", {
-      style: {
-        display: "flex",
-        gap: 3,
-        flexShrink: 0
-      }
-    }, ['#f5f0eb', '#1a1a1a', '#e84a1a'].map(col => /*#__PURE__*/React.createElement("button", {
-      key: col,
-      onClick: () => actions.updateHomeTitleColor(id, col),
-      title: col === '#f5f0eb' ? 'cream' : col === '#1a1a1a' ? 'black' : 'vermilion',
-      style: {
-        width: 14,
-        height: 14,
-        borderRadius: 3,
-        background: col,
-        cursor: 'pointer',
-        flexShrink: 0,
-        border: (homeTitleColors && homeTitleColors[id]) === col ? '2px solid #e84a1a' : '1.5px solid #e0c4b8',
-        padding: 0
-      }
-    }))), /*#__PURE__*/React.createElement("button", {
-      onClick: () => pickImageFor(id),
-      title: "Change image",
-      style: {
-        background: "none",
-        border: "1px solid #e0c4b8",
-        borderRadius: 3,
-        cursor: "pointer",
-        fontSize: 10,
-        padding: "2px 6px",
-        whiteSpace: "nowrap",
-        flexShrink: 0
-      }
-    }, "\uD83D\uDDBC"), /*#__PURE__*/React.createElement("button", {
-      onClick: () => actions.toggleHomePin(id),
-      title: "Remove from homepage",
-      style: {
-        background: "none",
-        border: "1px solid #e84a1a",
-        borderRadius: 3,
-        cursor: "pointer",
-        color: "#e84a1a",
-        fontSize: 11,
-        padding: "2px 5px",
-        flexShrink: 0
-      }
-    }, "\u2715"));
-  }), unpinnedAvailable.length > 0 && /*#__PURE__*/React.createElement("div", {
-    style: {
-      marginTop: pinnedIds.length ? 6 : 0
-    }
-  }, /*#__PURE__*/React.createElement("select", {
-    defaultValue: "",
-    onChange: e => {
-      if (e.target.value) {
-        actions.toggleHomePin(e.target.value);
-        e.target.value = "";
-      }
-    },
-    style: {
-      width: "100%",
-      fontSize: 11,
-      padding: "4px 6px",
-      borderRadius: 4,
-      border: "1px solid #e0c4b8",
-      background: "#f5f0eb",
-      cursor: "pointer"
-    }
-  }, /*#__PURE__*/React.createElement("option", {
-    value: ""
-  }, "+ Add project to homepage\u2026"), unpinnedAvailable.map(p => /*#__PURE__*/React.createElement("option", {
-    key: p.id,
-    value: p.id
-  }, p.title)))), /*#__PURE__*/React.createElement(TweakSection, {
-    label: "Categories (top bar)"
-  }), /*#__PURE__*/React.createElement("div", {
-    style: {
-      fontSize: 10.5,
-      opacity: 0.55,
-      marginBottom: 8,
-      lineHeight: 1.5
-    }
-  }, "Order of the filter links along the top of the site. ", /*#__PURE__*/React.createElement("strong", null, "live"), " = a project uses it \xB7 ", /*#__PURE__*/React.createElement("strong", null, "unused"), " = named but no project yet \xB7 ", /*#__PURE__*/React.createElement("strong", null, "reserved"), " = empty slot holding a spot for later. Any new tag you add to a project shows up automatically after this list."), catOrder.map((name, i) => /*#__PURE__*/React.createElement(CategoryRow, {
-    key: i,
-    i: i,
-    name: name,
-    total: catOrder.length,
-    used: usedTags.has(String(name || "").toLowerCase().trim()),
-    actions: actions
-  })), /*#__PURE__*/React.createElement(TweakButton, {
-    label: "+ Add category slot",
-    secondary: true,
-    onClick: () => actions.addFilterSlot()
-  }), /*#__PURE__*/React.createElement(TweakSection, {
-    label: "Projects"
-  }), /*#__PURE__*/React.createElement(TweakButton, {
-    label: "+ Create project",
-    secondary: true,
-    onClick: () => setShowNewProjectModal(true)
-  }), /*#__PURE__*/React.createElement("div", {
-    style: {
-      fontSize: 10.5,
-      opacity: 0.5,
-      padding: "2px 0 4px",
-      lineHeight: 1.5
-    }
-  }, "Edits (layouts, text, headers, new projects) save into the project file automatically \u2014 they travel with the site and survive file moves."), onDetail && /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement(TweakSection, {
-    label: "Project"
-  }), /*#__PURE__*/React.createElement(TweakToggle, {
-    label: "Show in website",
-    value: projectPublished !== false,
-    onChange: v => onProjectPublishedChange(v)
-  }), /*#__PURE__*/React.createElement(TweakToggle, {
-    label: "In selected view",
-    value: projectSelected !== false,
-    onChange: v => onProjectSelectedChange(v)
-  }), projectPublished === false && /*#__PURE__*/React.createElement("div", {
-    style: {
-      fontSize: 11,
-      opacity: 0.6,
-      padding: "0 0 4px",
-      lineHeight: 1.5
-    }
-  }, "Draft \u2014 hidden from the live site. Still listed (marked \u201Cdraft\u201D) while Edit mode is on.")), onGrid && /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement(TweakSection, {
-    label: "Overlay"
-  }), /*#__PURE__*/React.createElement(TweakToggle, {
-    label: "Show grid",
-    value: t.showGrid,
-    onChange: v => setTweak("showGrid", v)
-  }), /*#__PURE__*/React.createElement(TweakToggle, {
-    label: "Coordinates",
-    value: t.showCoords,
-    onChange: v => setTweak("showCoords", v)
-  }), /*#__PURE__*/React.createElement(TweakSlider, {
-    label: "Columns",
-    value: t.columns,
-    min: 6,
-    max: 48,
-    onChange: v => setTweak("columns", v)
-  }), /*#__PURE__*/React.createElement(TweakSlider, {
-    label: "Grid width",
-    value: t.gridWidth,
-    min: 1100,
-    max: 1600,
-    step: 20,
-    unit: "px",
-    onChange: v => setTweak("gridWidth", v)
-  }), /*#__PURE__*/React.createElement(TweakSlider, {
-    label: "Row height",
-    value: t.rowHeight,
-    min: 15,
-    max: 80,
-    step: 1,
-    unit: "px",
-    onChange: v => setTweak("rowHeight", v)
-  }), /*#__PURE__*/React.createElement(TweakSection, {
-    label: "Layout editing"
-  }), /*#__PURE__*/React.createElement(TweakToggle, {
-    label: "Edit mode",
-    value: t.editLayout,
-    onChange: v => setTweak("editLayout", v)
-  }), t.editLayout && /*#__PURE__*/React.createElement("div", {
-    style: {
-      display: "flex",
-      gap: 6,
-      flexWrap: "wrap"
-    }
-  }, /*#__PURE__*/React.createElement(TweakButton, {
-    label: "+ Image",
-    secondary: true,
-    onClick: () => actions.add("image")
-  }), /*#__PURE__*/React.createElement(TweakButton, {
-    label: "+ Text",
-    secondary: true,
-    onClick: () => actions.add("text")
-  }), /*#__PURE__*/React.createElement(TweakButton, {
-    label: "+ Video",
-    secondary: true,
-    onClick: () => actions.add("video")
-  }), /*#__PURE__*/React.createElement(TweakButton, {
-    label: "+ Link",
-    secondary: true,
-    onClick: () => actions.add("link")
-  })), t.editLayout && /*#__PURE__*/React.createElement("div", {
-    style: {
-      display: "flex",
-      gap: 6
-    }
-  }, /*#__PURE__*/React.createElement(TweakButton, {
-    label: copied ? "Copied ✓" : "Copy layout",
-    secondary: true,
-    onClick: actions.copy
-  }), /*#__PURE__*/React.createElement(TweakButton, {
-    label: "Reset",
-    secondary: true,
-    onClick: actions.reset
-  })), t.editLayout && selected && /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement(TweakSection, {
-    label: "Selected — " + selected.type
-  }), /*#__PURE__*/React.createElement(TweakSelect, {
-    label: "Width",
-    value: String(selected.w),
-    options: TWK_WIDTHS,
-    onChange: v => actions.update(selected.id, {
-      w: Number(v)
-    })
-  }), /*#__PURE__*/React.createElement("div", {
-    style: {
-      display: "flex",
-      gap: 8
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    style: {
-      flex: 1
-    }
-  }, /*#__PURE__*/React.createElement(TweakNumber, {
-    label: "Col",
-    value: selected.x,
-    min: 1,
-    max: t.columns,
-    onChange: v => actions.update(selected.id, {
-      x: v
-    })
-  })), /*#__PURE__*/React.createElement("div", {
-    style: {
-      flex: 1
-    }
-  }, /*#__PURE__*/React.createElement(TweakNumber, {
-    label: "Row",
-    value: selected.y,
-    min: 1,
-    onChange: v => actions.update(selected.id, {
-      y: v
-    })
-  }))), selected.type === "image" && /*#__PURE__*/React.createElement(React.Fragment, null, page === "detail" && /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement(TweakToggle, {
-    label: "Works hover image",
-    value: projectHoverImage === selected.id,
-    onChange: v => actions.updateHeader({
-      hoverImage: v ? selected.id : ""
-    })
-  }), /*#__PURE__*/React.createElement("div", {
-    style: {
-      fontSize: 11,
-      opacity: 0.55,
-      padding: "0 0 6px",
-      lineHeight: 1.5
-    }
-  }, "The picture that follows the mouse on the Works list. Off everywhere = the first image of the page.")), /*#__PURE__*/React.createElement(TweakSelect, {
-    label: "Ratio",
-    value: selected.ratio || "3/2",
-    options: IMG_RATIOS,
-    onChange: v => actions.update(selected.id, {
-      ratio: v
-    })
-  }), /*#__PURE__*/React.createElement("div", {
-    className: "twk-row"
-  }, /*#__PURE__*/React.createElement("div", {
-    className: "twk-lbl"
-  }, /*#__PURE__*/React.createElement("span", null, "Caption")), /*#__PURE__*/React.createElement("textarea", {
-    className: "twk-field",
-    style: {
-      height: 60,
-      padding: 8,
-      resize: "vertical",
-      lineHeight: 1.45
-    },
-    placeholder: "e.g. Project Title \xB7 SALT Galata \xB7 2024 \xB7 photo: name",
-    value: selected.caption || "",
-    onChange: e => actions.update(selected.id, {
-      caption: e.target.value
-    })
-  })), /*#__PURE__*/React.createElement("div", {
-    style: {
-      fontSize: 11,
-      opacity: 0.55,
-      padding: "2px 0 4px",
-      lineHeight: 1.5
-    }
-  }, "Shows in warm grey directly below the image. Wrap text in <em>\u2026</em> for italics.")), selected.type === "video" && /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement(TweakSelect, {
-    label: "Ratio",
-    value: selected.ratio || "16/9",
-    options: VID_RATIOS,
-    onChange: v => actions.update(selected.id, {
-      ratio: v
-    })
-  }), /*#__PURE__*/React.createElement("div", {
-    className: "twk-row"
-  }, /*#__PURE__*/React.createElement("div", {
-    className: "twk-lbl"
-  }, /*#__PURE__*/React.createElement("span", null, "Video URL")), /*#__PURE__*/React.createElement("input", {
-    className: "twk-field",
-    type: "text",
-    placeholder: "Vimeo / YouTube link or .mp4",
-    style: {
-      padding: 8
-    },
-    value: selected.url || "",
-    onChange: e => actions.update(selected.id, {
-      url: e.target.value
-    })
-  })), /*#__PURE__*/React.createElement("div", {
-    style: {
-      fontSize: 11,
-      opacity: 0.55,
-      padding: "2px 0",
-      lineHeight: 1.5
-    }
-  }, "Paste a Vimeo or YouTube link (loads on click), or a direct .mp4/.webm URL (plays inline)."), /*#__PURE__*/React.createElement("div", {
-    className: "twk-row"
-  }, /*#__PURE__*/React.createElement("div", {
-    className: "twk-lbl"
-  }, /*#__PURE__*/React.createElement("span", null, "Caption")), /*#__PURE__*/React.createElement("textarea", {
-    className: "twk-field",
-    style: {
-      height: 60,
-      padding: 8,
-      resize: "vertical",
-      lineHeight: 1.45
-    },
-    placeholder: "e.g. Project Title \xB7 SALT Galata \xB7 2024 \xB7 video: name",
-    value: selected.caption || "",
-    onChange: e => actions.update(selected.id, {
-      caption: e.target.value
-    })
-  })), /*#__PURE__*/React.createElement("div", {
-    style: {
-      fontSize: 11,
-      opacity: 0.55,
-      padding: "2px 0 4px",
-      lineHeight: 1.5
-    }
-  }, "Shows in warm grey directly below the video. Wrap text in <em>\u2026</em> for italics.")), selected.type === "link" && /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
-    className: "twk-row"
-  }, /*#__PURE__*/React.createElement("div", {
-    className: "twk-lbl"
-  }, /*#__PURE__*/React.createElement("span", null, "Link URL")), /*#__PURE__*/React.createElement("input", {
-    className: "twk-field",
-    type: "text",
-    placeholder: "https://\u2026 (or mailto:)",
-    style: {
-      padding: 8
-    },
-    value: selected.href || "",
-    onChange: e => actions.update(selected.id, {
-      href: e.target.value
-    })
-  })), /*#__PURE__*/React.createElement("div", {
-    style: {
-      fontSize: 11,
-      opacity: 0.55,
-      padding: "2px 0 2px",
-      lineHeight: 1.5
-    }
-  }, "The whole box opens this link in a new tab. Style the text below \u2014 color, italic, underline \u2014 as you like."), /*#__PURE__*/React.createElement(TweakSlider, {
-    label: "Type size",
-    value: selected.fontSize != null ? selected.fontSize : 17,
-    min: 12,
-    max: 48,
-    step: 1,
-    unit: "px",
-    onChange: v => actions.update(selected.id, {
-      fontSize: v
-    })
-  }), /*#__PURE__*/React.createElement(TweakSlider, {
-    label: "Line spacing",
-    value: selected.lineHeight != null ? selected.lineHeight : 1.72,
-    min: 1,
-    max: 2.6,
-    step: 0.1,
-    onChange: v => actions.update(selected.id, {
-      lineHeight: v
-    })
-  }), /*#__PURE__*/React.createElement(TweakRadio, {
-    label: "Align",
-    value: selected.textAlign || "left",
-    options: ["left", "center", "right"],
-    onChange: v => actions.update(selected.id, {
-      textAlign: v
-    })
-  }), /*#__PURE__*/React.createElement(RichTextField, {
-    value: (selected.body || []).join("\n\n"),
-    onChange: str => actions.update(selected.id, {
-      body: [str]
-    })
-  })), selected.type === "text" && /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement(TweakSlider, {
-    label: "Type size",
-    value: selected.fontSize != null ? selected.fontSize : 17,
-    min: 12,
-    max: 48,
-    step: 1,
-    unit: "px",
-    onChange: v => actions.update(selected.id, {
-      fontSize: v
-    })
-  }), /*#__PURE__*/React.createElement(TweakSlider, {
-    label: "Line spacing",
-    value: selected.lineHeight != null ? selected.lineHeight : 1.72,
-    min: 1,
-    max: 2.6,
-    step: 0.1,
-    onChange: v => actions.update(selected.id, {
-      lineHeight: v
-    })
-  }), /*#__PURE__*/React.createElement(TweakRadio, {
-    label: "Align",
-    value: selected.textAlign || "left",
-    options: ["left", "center", "right"],
-    onChange: v => actions.update(selected.id, {
-      textAlign: v
-    })
-  }), /*#__PURE__*/React.createElement(RichTextField, {
-    value: (selected.body || []).join("\n\n"),
-    onChange: str => actions.update(selected.id, {
-      body: [str]
-    })
-  })), /*#__PURE__*/React.createElement("div", {
-    className: "twk-row",
-    style: {
-      gap: 8,
-      alignItems: "center"
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    className: "twk-lbl"
-  }, /*#__PURE__*/React.createElement("span", null, "Mobile order")), /*#__PURE__*/React.createElement("input", {
-    className: "twk-field",
-    type: "number",
-    placeholder: "auto",
-    min: 1,
-    style: {
-      padding: "6px 8px",
-      width: 72
-    },
-    value: selected.mobileOrder !== undefined ? selected.mobileOrder : "",
-    onChange: e => {
-      const v = e.target.value.trim();
-      actions.update(selected.id, {
-        mobileOrder: v === "" ? undefined : parseInt(v, 10)
-      });
-    }
-  })), /*#__PURE__*/React.createElement("div", {
-    className: "twk-row",
-    style: {
-      gap: 8,
-      alignItems: "center"
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    className: "twk-lbl"
-  }, /*#__PURE__*/React.createElement("span", null, "iPad order")), /*#__PURE__*/React.createElement("input", {
-    className: "twk-field",
-    type: "number",
-    placeholder: "= mobile",
-    min: 1,
-    style: {
-      padding: "6px 8px",
-      width: 72
-    },
-    value: selected.tabletOrder !== undefined ? selected.tabletOrder : "",
-    onChange: e => {
-      const v = e.target.value.trim();
-      actions.update(selected.id, {
-        tabletOrder: v === "" ? undefined : parseInt(v, 10)
-      });
-    }
-  })), /*#__PURE__*/React.createElement("div", {
-    style: {
-      fontSize: 11,
-      opacity: 0.55,
-      padding: "0 0 6px",
-      lineHeight: 1.5
-    }
-  }, "Order of blocks in the single column. ", /*#__PURE__*/React.createElement("strong", null, "iPad order"), " only affects tablet portrait (iPad); leave it blank to reuse the mobile order."), (() => {
-    const rr = String(selected.ratio || "3/2").split("/").map(Number);
-    const isVert = (selected.type === "image" || selected.type === "video") && rr[1] > rr[0];
-    const curMW = selected.mobileWidth || (isVert ? 3 : 1);
-    // texts are always full width (as wide as the pictures)
-    if (selected.type !== "image" && selected.type !== "video") return null;
-    return /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement(TweakSelect, {
-      label: "Mobile width",
-      value: "W" + curMW,
-      options: ["W1", "W2", "W3", "W4", "W5"],
-      onChange: v => actions.update(selected.id, {
-        mobileWidth: parseInt(v.slice(1), 10)
-      })
-    }), /*#__PURE__*/React.createElement("div", {
-      style: {
-        fontSize: 11,
-        opacity: 0.55,
-        padding: "0 0 4px",
-        lineHeight: 1.5
-      }
-    }, "W1 = full width, W5 = smallest. Anything under full width centers on the page."));
-  })(), /*#__PURE__*/React.createElement(TweakButton, {
-    label: "Delete block",
-    secondary: true,
-    onClick: () => actions.del(selected.id)
-  })), t.editLayout && !selected && /*#__PURE__*/React.createElement("div", {
-    style: {
-      fontSize: 11,
-      opacity: 0.55,
-      padding: "2px 0",
-      lineHeight: 1.5
-    }
-  }, "Click a block to select. Drag to move, side handle to resize, arrow keys to nudge.")), !onGrid && /*#__PURE__*/React.createElement("div", {
-    style: {
-      fontSize: 11.5,
-      opacity: 0.6,
-      padding: "4px 0",
-      lineHeight: 1.5
-    }
-  }, "Open a project (Projects \u2192 any title) to compose its grid."), showNewProjectModal && onCreateProject && /*#__PURE__*/React.createElement(NewProjectModal, {
-    onClose: () => setShowNewProjectModal(false),
-    onCreate: onCreateProject
-  }));
+function GridTweaks() {
+  return null;
 }
 window.GridTweaks = GridTweaks;
 
@@ -5223,6 +3990,9 @@ function App() {
         });
         if (!fr.ok) throw new Error("Could not read " + src + ".");
         code = await fr.text();
+        // The editing panel never runs on the live site — ship a stub instead
+        // (smaller download, faster start). The editor here keeps the real one.
+        if (/(^|\/)GridTweaks\.jsx$/i.test(src.split("?")[0])) code = "function GridTweaks() { return null; }\nwindow.GridTweaks = GridTweaks;";
       }
       try {
         bundle += "\n;/* ── " + (src || "start") + " ── */\n" + window.Babel.transform(code, {

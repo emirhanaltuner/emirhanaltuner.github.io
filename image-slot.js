@@ -720,6 +720,8 @@
         });
       }
       const srcAttr = this.getAttribute('src') || '';
+      // description for screen readers / image search (never shown on the page)
+      this._img.alt = this.getAttribute('alt') || '';
       this._userUrl = (stored && stored.u) || null;
       const url = this._userUrl || srcAttr;
       // Don't clobber an in-flight reframe with a store-triggered re-render.
