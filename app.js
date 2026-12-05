@@ -876,18 +876,6 @@ function Projects({
     const onScroll = () => {
       if (!raf) raf = requestAnimationFrame(pick);
     };
-    // Rows that can never be centred (the first few) don't snap, so the top of
-    // the list scrolls freely; the rest settle with the active row mid-screen.
-    const markSnap = () => {
-      const list = listRef.current;
-      if (!list) return;
-      list.querySelectorAll(".work-row[data-pid]").forEach(el => {
-        const docCenter = el.getBoundingClientRect().top + window.scrollY + el.offsetHeight / 2;
-        el.classList.toggle("no-snap", docCenter < window.innerHeight / 2 + 4);
-      });
-    };
-    markSnap();
-    window.addEventListener("resize", markSnap);
     pick();
     window.addEventListener("scroll", onScroll, {
       passive: true
@@ -896,7 +884,6 @@ function Projects({
     return () => {
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onScroll);
-      window.removeEventListener("resize", markSnap);
       if (raf) cancelAnimationFrame(raf);
     };
   }, [mobile, editing, rowIds]);
