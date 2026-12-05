@@ -645,6 +645,16 @@ function previewBlockId(p, layout) {
   return b ? b.id : null;
 }
 window.previewBlockId = previewBlockId;
+// The preview picture's proportion (w/h), from its block on the project page
+// (e.g. "4/5" → 0.8). The preview box takes this shape, its LONG side always
+// the same length — landscape, portrait and square all read at one size.
+function previewRatio(p, layouts) {
+  const lay = layouts && layouts[p.id] || p.layout || [];
+  const id = previewBlockId(p, lay);
+  const b = id && lay.find(x => x.id === id);
+  const [w, h] = String(b && b.ratio || "3/2").split("/").map(Number);
+  return w > 0 && h > 0 ? w / h : 1.5;
+}
 function previewSlotId(p, layouts) {
   const id = previewBlockId(p, layouts && layouts[p.id] || p.layout || []);
   return id ? p.id + "-" + id : null;
@@ -843,7 +853,6 @@ function Projects({
     }
   }, []);
   const [activeId, setActiveId] = React.useState(null);
-  const startLine = React.useRef(null);
   const rowIds = rows.map(p => p.id).join("|");
   React.useEffect(() => {
     if (!mobile || editing) {
@@ -860,52 +869,15 @@ function Projects({
         setActiveId(hold.id);
         return;
       }
-      // The "reading line" is the middle of the screen; at the very end of the
-      // page the last project is the active one.
+      // Every project gets an equal share of the scroll: how far down the page
+      // you are picks the project (top → first, bottom → last, each one in
+      // between in turn), so none is skipped or flicks past.
+      const rowsEl = list.querySelectorAll(".work-row[data-pid]");
+      if (!rowsEl.length) return;
       const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-      if (window.scrollY >= max - 4) {
-        const rowsEl = list.querySelectorAll(".work-row[data-pid]");
-        const last = rowsEl[rowsEl.length - 1];
-        if (last) {
-          setActiveId(last.getAttribute("data-pid"));
-          return;
-        }
-      }
-      // Near the top the line starts higher (so the first projects, which can
-      // never reach the middle, get their turn) and settles at mid-screen.
-      // After the first project's 100px, the line starts on the 2nd project and
-      // eases down to mid-screen over ~0.6 screen of scrolling, so the first
-      // projects don't flick past too quickly.
-      if (startLine.current == null) {
-        const r2 = list.querySelectorAll(".work-row[data-pid]")[1];
-        // layout position (offsetTop ignores the entrance animation's offset)
-        let top = 0;
-        for (let e = r2; e; e = e.offsetParent) top += e.offsetTop;
-        // just inside the 2nd project's top once those first 100px are scrolled
-        startLine.current = r2 ? Math.min(window.innerHeight * 0.5, top + r2.offsetHeight * 0.12 - 100) : window.innerHeight * 0.3;
-      }
-      const k = Math.min(1, Math.max(0, window.scrollY - 100) / (window.innerHeight * 1.2));
-      const mid = startLine.current + (window.innerHeight * 0.5 - startLine.current) * k;
-      let best = null,
-        bestD = Infinity;
-      if (window.scrollY < 100) {
-        // the first ~100px of scrolling keep the first project active
-        const first = list.querySelector(".work-row[data-pid]");
-        if (first) {
-          setActiveId(first.getAttribute("data-pid"));
-          return;
-        }
-      }
-      list.querySelectorAll(".work-row[data-pid]").forEach(el => {
-        const r = el.getBoundingClientRect();
-        if (r.bottom < 0 || r.top > window.innerHeight) return;
-        const d = mid >= r.top && mid <= r.bottom ? 0 : Math.min(Math.abs(r.top - mid), Math.abs(r.bottom - mid));
-        if (d < bestD) {
-          bestD = d;
-          best = el.getAttribute("data-pid");
-        }
-      });
-      setActiveId(best);
+      const prog = Math.min(1, Math.max(0, window.scrollY / max));
+      const idx = Math.min(rowsEl.length - 1, Math.floor(prog * rowsEl.length));
+      setActiveId(rowsEl[idx].getAttribute("data-pid"));
     };
     const onScroll = () => {
       if (!raf) raf = requestAnimationFrame(pick);
@@ -967,21 +939,18 @@ function Projects({
     return () => window.removeEventListener("resize", fit);
   }, [mobile, rowIds]);
 
-  // The background glow changes more calmly on phones: every 3–4 projects
-  // you scroll past, not on each one.
-  const bgCount = React.useRef({
-    n: 0,
-    every: 3
-  });
+  // Phones: one glow per visit — it stays while you scroll, and changes only
+  // when you pick another category.
+  const firstFilter = React.useRef(true);
   React.useEffect(() => {
-    if (!activeId || activeId === lastRow.current) return;
-    lastRow.current = activeId;
-    const c = bgCount.current;
-    if (++c.n >= c.every) {
-      c.n = 0;
-      c.every = 3 + Math.round(Math.random());
-      nextBg();
+    if (firstFilter.current) {
+      firstFilter.current = false;
+      return;
     }
+    if (mobile) nextBg();
+  }, [filter]);
+  React.useEffect(() => {
+    if (activeId) lastRow.current = activeId;
   }, [activeId]);
   const activeProject = activeId ? rows.find(p => p.id === activeId) : null;
   const activeSlot = activeProject ? previewSlotId(activeProject, layouts) : null;
@@ -1008,6 +977,12 @@ function Projects({
     t = setTimeout(step, 250);
     return () => clearTimeout(t);
   }, [slotKey]);
+  const hoverRatioRef = React.useRef(1.5);
+  if (hoverSlot) {
+    const hp = rows.find(p => previewSlotId(p, layouts) === hoverSlot);
+    if (hp) hoverRatioRef.current = previewRatio(hp, layouts);
+  }
+  const hoverRatio = hoverRatioRef.current;
   const enter = (slot, pid) => {
     if (pid && pid !== lastRow.current) {
       lastRow.current = pid;
@@ -1053,7 +1028,10 @@ function Projects({
   })), document.body), enabled && ReactDOM.createPortal(/*#__PURE__*/React.createElement("div", {
     className: "work-preview" + (hoverSlot && !editing ? " on" : ""),
     ref: boxRef,
-    "aria-hidden": "true"
+    "aria-hidden": "true",
+    style: {
+      "--r": hoverRatio
+    }
   }, /*#__PURE__*/React.createElement("div", {
     className: "wp-inner"
   }, seen.map(id => /*#__PURE__*/React.createElement("image-slot", {
@@ -1066,7 +1044,10 @@ function Projects({
     class: id === hoverSlot ? "on" : ""
   })))), document.body), mobile && !editing && ReactDOM.createPortal(/*#__PURE__*/React.createElement("div", {
     className: "work-thumb" + (activeSlot ? " on" : ""),
-    "aria-hidden": "true"
+    "aria-hidden": "true",
+    style: {
+      "--r": activeProject ? previewRatio(activeProject, layouts) : 1.5
+    }
   }, seen.map(id => /*#__PURE__*/React.createElement("image-slot", {
     key: id,
     id: id,
