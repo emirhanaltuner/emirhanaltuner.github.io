@@ -668,12 +668,15 @@ const WORKS_BG_COLORS = ["#efb34d", "#e8914a", "#e88f7b", "#ecdb9a", "#b8ae6f", 
 // Directions the glow can rise from (CSS gradient angles): bottom-left corner,
 // bottom-right corner, the bottom edge; each varies a little at random.
 const WORKS_BG_DIRS = [[30, 55], [305, 330], [-8, 8]];
-function worksBgGradient(color, angle) {
+function worksBgGradient(color, angle, flatBottom) {
   const h = color.replace("#", ""),
     r = parseInt(h.slice(0, 2), 16),
     g = parseInt(h.slice(2, 4), 16),
     b = parseInt(h.slice(4, 6), 16);
   const c = a => "rgba(" + r + "," + g + "," + b + "," + a + ")";
+  // phones: hold the full colour along the bottom edge so it meets the strip
+  // under Safari's bottom bar without a visible seam
+  if (flatBottom) return "linear-gradient(0deg, " + c(0.92) + " 0%, " + c(0.92) + " 5%, " + c(0.55) + " 22%, " + c(0.18) + " 42%, " + c(0) + " 62%)";
   return "linear-gradient(" + angle + "deg, " + c(0.92) + " 0%, " + c(0.55) + " 18%, " + c(0.18) + " 40%, " + c(0) + " 62%)";
 }
 
@@ -795,7 +798,7 @@ function Projects({
     } while ((key === st.key || st.key && st.key.split("|")[0] === color) && ++guard < 12);
     const incoming = layers[1 - st.active],
       outgoing = layers[st.active];
-    incoming.style.backgroundImage = worksBgGradient(color, at);
+    incoming.style.backgroundImage = worksBgGradient(color, at, mobileRef.current);
     incoming.classList.add("on");
     outgoing.classList.remove("on");
     st.active = 1 - st.active;
