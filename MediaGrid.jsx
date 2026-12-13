@@ -1,3 +1,9 @@
+// Alt text for a picture (not shown on the page) — "Emirhan Altuner, <project>",
+// read by screen readers and image search.
+function imgAlt(project) {
+  const t = String((project && project.title) || "").replace(/<[^>]*>/g, "").trim();
+  return "Emirhan Altuner" + (t ? ", " + t : "");
+}
 // MediaGrid — the 2D coordinate grid for a project page.
 // Block types: image (drop slot), text (prose), link (clickable text → URL), video.
 //
@@ -242,7 +248,9 @@ function MediaGrid({ project, layout, tweaks, selectedId, onSelect, onChange }) 
             // Mobile width scale W1..W5 (W1 = full). Unset → vertical media default to
             // W3, everything else full. Narrower-than-full blocks center on the page.
             const MW = { 1: "100%", 2: "92%", 3: "84%", 4: "80%", 5: "76%" };
-            const mwKey = b.mobileWidth || (isVert ? 3 : 1);
+            // Text (and text-link) blocks always run the full width, as wide as
+            // the pictures (W1); only pictures / videos can be narrower.
+            const mwKey = (isImg || isVid) ? (b.mobileWidth || (isVert ? 3 : 1)) : 1;
             const widthPct = MW[mwKey] || "100%";
             const style = { width: widthPct, alignSelf: widthPct === "100%" ? "stretch" : "center" };
             return (
@@ -253,7 +261,7 @@ function MediaGrid({ project, layout, tweaks, selectedId, onSelect, onChange }) 
                 {isImg
                   ? <React.Fragment>
                       <div className="gb-imgwrap" style={{ aspectRatio: b.ratio || "3/2" }}>
-                        <image-slot id={project.id + "-" + b.id} shape="rounded" radius="2"
+                        <image-slot id={project.id + "-" + b.id} alt={imgAlt(project)} shape="rounded" radius="2"
                                     data-store-width="2200" data-store={project.id} placeholder="drop image"></image-slot>
                       </div>
                       {b.caption ? <div className="gb-caption"
@@ -324,7 +332,7 @@ function MediaGrid({ project, layout, tweaks, selectedId, onSelect, onChange }) 
               {isImg
                 ? <React.Fragment>
                     <div className="gb-imgwrap" style={{ height: ratioH(b.w, b.ratio) }}>
-                      <image-slot id={project.id + "-" + b.id} shape="rounded" radius="2"
+                      <image-slot id={project.id + "-" + b.id} alt={imgAlt(project)} shape="rounded" radius="2"
                                   data-store-width="2200" data-store={project.id} placeholder="drop image"></image-slot>
                     </div>
                     {b.caption ? <div className="gb-caption"

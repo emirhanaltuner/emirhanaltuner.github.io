@@ -21,6 +21,19 @@ window.catMatches = catMatches;
 function TopBar({ page, filter, setFilter, go, projects, filterOrder }) {
   const [menuOpen, setMenuOpen] = React.useState(false);
   const [projOpen, setProjOpen] = React.useState(false);
+  const [pickOpen, setPickOpen] = React.useState(false);   // mobile Works: category picker
+  React.useEffect(() => { setPickOpen(false); }, [page, filter]);
+  // Tap anywhere outside the category menu closes it (and doesn't open a project).
+  React.useEffect(() => {
+    if (!pickOpen) return;
+    const onDown = (e) => {
+      if (e.target.closest && e.target.closest(".proj-pick")) return;
+      e.preventDefault(); e.stopPropagation();
+      setPickOpen(false);
+    };
+    document.addEventListener("click", onDown, true);
+    return () => document.removeEventListener("click", onDown, true);
+  }, [pickOpen]);
   // Add a subtle border when page is scrolled
   // Toggle a hairline/pin state once the page is scrolled. Re-run on every page
   // change so a stale `.scrolled` from a previous page is cleared the moment a
@@ -53,7 +66,8 @@ function TopBar({ page, filter, setFilter, go, projects, filterOrder }) {
         if (!cats.some((c) => catTagMatch(c, tag))) extra.add(tag);
       });
     });
-    return [["all", "selected"], ...cats.map((c) => [c, c]), ...[...extra].sort().map((t) => [t, t])];
+    // "all" = Featured (the selected projects); "everything" = All projects
+    return [["all", "selected"], ["everything", "all"], ...cats.map((c) => [c, c]), ...[...extra].sort().map((t) => [t, t])];
   }, [projects, filterOrder]);
   const simple = [["projects", "works"], ["about", "about"], ["contact", "contact"]];
 
@@ -83,7 +97,7 @@ function TopBar({ page, filter, setFilter, go, projects, filterOrder }) {
   const mobileMenu = (
     <div className={"mobile-menu" + (menuOpen ? " open" : "")}>
       <button className="mm-item" onClick={() => { setMenuOpen(false); setProjOpen(false); if (setFilter) setFilter("all"); go("projects"); }}>
-        <span>works</span>
+        <span>Works</span>
         <span className={"mm-caret" + (projOpen ? " open" : "")}
               onClick={(e) => { e.stopPropagation(); setProjOpen((o) => !o); }}>{"\u2304"}</span>
       </button>
@@ -95,8 +109,8 @@ function TopBar({ page, filter, setFilter, go, projects, filterOrder }) {
           ))}
         </div>
       )}
-      <button className="mm-item" onClick={() => goM("about")}>about</button>
-      <button className="mm-item" onClick={() => goM("contact")}>contact</button>
+      <button className="mm-item" onClick={() => goM("about")}>About</button>
+      <button className="mm-item" onClick={() => goM("contact")}>Contact</button>
     </div>
   );
 
@@ -159,6 +173,23 @@ function TopBar({ page, filter, setFilter, go, projects, filterOrder }) {
   // Contact right) with the category row centred underneath. "selected" shows
   // as "Featured", followed by a thin divider; labels are title-cased.
   const titleCase = (t) => String(t || "").replace(/\b\w/g, (c) => c.toUpperCase());
+  // Mobile only (Works page): the current category top-right with an arrow;
+  // tap to open the list of the others.
+  const projPick = (
+      <div className={"proj-pick" + (pickOpen ? " open" : "")}>
+        <button type="button" className="pp-btn" aria-expanded={pickOpen} onClick={() => setPickOpen((o) => !o)}>
+          <svg className="pp-arrow" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4.5 6 8.5 10 4.5" fill="none" stroke="currentColor" strokeWidth="1.2" /></svg>
+          <span>{filter === "all" ? "Featured" : titleCase((filters.find(([k]) => k === filter) || [filter, filter])[1])}</span>
+        </button>
+        <div className="pp-list">
+          {filters.filter(([k]) => page !== "projects" || k !== filter).map(([k, label]) => (
+            <button type="button" key={k} className="pp-item" onClick={() => { setPickOpen(false); pick(k); }}>
+              {k === "all" ? "Featured" : titleCase(label)}
+            </button>
+          ))}
+        </div>
+      </div>
+  );
   if (page === "projects") {
     return (
       <React.Fragment>
@@ -169,6 +200,7 @@ function TopBar({ page, filter, setFilter, go, projects, filterOrder }) {
             <button className="tf" onClick={() => go("about")}><Label text="About" /></button>
             <button className="tf" onClick={() => go("contact")}><Label text="Contact" /></button>
           </nav>
+          {projPick}
           <nav className="topbar-center proj-filters">
             {filters.map(([k, label], idx) => (
               <React.Fragment key={k}>
@@ -189,12 +221,16 @@ function TopBar({ page, filter, setFilter, go, projects, filterOrder }) {
   // About / Contact / project detail: same header as the landing (logo
   // centred, full-orange nav). The page you're on is left out of the nav.
   // On detail the filter row is still rendered for the mobile layout only.
+  // From a project page "Works" returns to the list you came from (its
+  // category kept — the list scrolls back to this project); from About /
+  // Contact it opens the full Featured list.
+  const backToWorks = () => (page === "detail" ? go("projects") : goProjects());
   if (mode === "info" || page === "detail") {
     return (
       <React.Fragment>
         <header className={"topbar topbar-home topbar-inner fade"}>
           <nav className="topbar-left">
-            <button className="tf" onClick={goProjects}><Label text="Works" /></button>
+            <button className="tf" onClick={backToWorks}><Label text="Works" /></button>
           </nav>
           {logo}
           <nav className="topbar-right">
@@ -202,6 +238,8 @@ function TopBar({ page, filter, setFilter, go, projects, filterOrder }) {
             {page !== "contact" && <button className="tf" onClick={() => go("contact")}><Label text="Contact" /></button>}
           </nav>
           {page === "detail" && filterNav}
+          {/* Mobile only (project pages): a plain "Works" top-right */}
+          {page === "detail" && <button type="button" className="proj-works" onClick={backToWorks}>Works</button>}
           {mobileNav}
         </header>
         {mobileMenu}

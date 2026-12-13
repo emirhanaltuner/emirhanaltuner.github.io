@@ -302,7 +302,8 @@ function GridTweaks({ page, t, setTweak, selected, actions, copied, projectSelec
     setExportStatus('Preparing…');
     try {
       const r = await actions.exportUpdate(withPreviews, (t) => setExportStatus(t));
-      setExportStatus('done:' + r.files + ' files' + (r.images ? ' · ' + r.images + ' new/changed image' + (r.images > 1 ? 's' : '') : ''));
+      setExportStatus('done:' + r.files + ' files' + (r.images ? ' · ' + r.images + ' new/changed image' + (r.images > 1 ? 's' : '') : '') +
+        (r.parts > 1 ? ' · ' + r.parts + ' zips — upload them one by one, part 1 first (GitHub takes 100 files at a time)' : ''));
     } catch (e) {
       setExportStatus('error:' + ((e && e.message) || e));
     }
@@ -650,6 +651,8 @@ function GridTweaks({ page, t, setTweak, selected, actions, copied, projectSelec
                 const rr = String(selected.ratio || "3/2").split("/").map(Number);
                 const isVert = (selected.type === "image" || selected.type === "video") && rr[1] > rr[0];
                 const curMW = selected.mobileWidth || (isVert ? 3 : 1);
+                // texts are always full width (as wide as the pictures)
+                if (selected.type !== "image" && selected.type !== "video") return null;
                 return (
                   <React.Fragment>
                     <TweakSelect label="Mobile width" value={"W" + curMW}

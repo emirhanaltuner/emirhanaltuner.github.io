@@ -1,3 +1,4 @@
 User-agent: *
 Allow: /
+Disallow: /edit/
 Sitemap: https://emirhanaltuner.com/sitemap.xml

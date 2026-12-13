@@ -34,7 +34,7 @@ const HOME_RATIOS = {
   "one-and-many": 1920 / 1084,
   "little-did-they-know": 1920 / 1280,
 };
-const ROTATE_MS = 3000; // image changes every 3 seconds
+const ROTATE_MS = 5000; // image changes every 5 seconds
 
 function Home({ go, setFilter, projects, isPublished, editing, homePinned, titleColors }) {
   // Landing shows pinned projects in author-defined order.
@@ -48,6 +48,14 @@ function Home({ go, setFilter, projects, isPublished, editing, homePinned, title
   const [i, setI] = React.useState(0);
   const [paused, setPaused] = React.useState(false);   // file dragged over the stage
   const [hover, setHover] = React.useState(false);     // mouse over the image
+  // Phones: each new picture shows in its own colours for a moment, then
+  // eases into the orange duotone (CSS keys off .is-toned, mobile only).
+  const [toned, setToned] = React.useState(false);
+  React.useEffect(() => {
+    setToned(false);
+    const t = setTimeout(() => setToned(true), 1600);
+    return () => clearTimeout(t);
+  }, [i]);
   const stageRef = React.useRef(null);
   const dragDepth = React.useRef(0);
   // Safety net: any drop / drag end anywhere un-pauses the rotation.
@@ -85,12 +93,12 @@ function Home({ go, setFilter, projects, isPublished, editing, homePinned, title
           <SiteLogo />
         </button>
         <div className="hm-links">
-          <button className="hm-link" onClick={() => { if (setFilter) setFilter("all"); go("projects"); }}>works</button>
-          <button className="hm-link" onClick={() => go("about")}>about</button>
-          <button className="hm-link" onClick={() => go("contact")}>contact</button>
+          <button className="hm-link" onClick={() => { if (setFilter) setFilter("all"); go("projects"); }}>Works</button>
+          <button className="hm-link" onClick={() => go("about")}>About</button>
+          <button className="hm-link" onClick={() => go("contact")}>Contact</button>
         </div>
       </nav>
-      <div className={"home-stage" + (hover && !editing && !paused ? " is-hover" : "") + (paused ? " is-drag" : "")} ref={stageRef}
+      <div className={"home-stage" + (hover && !editing && !paused ? " is-hover" : "") + (paused ? " is-drag" : "") + (toned ? " is-toned" : "")} ref={stageRef}
            onDragEnter={() => { dragDepth.current++; setPaused(true); }}
            onDragLeave={() => { dragDepth.current = Math.max(0, dragDepth.current - 1); if (!dragDepth.current) setPaused(false); }}
            onDrop={() => { dragDepth.current = 0; setPaused(false); }}>
@@ -98,7 +106,7 @@ function Home({ go, setFilter, projects, isPublished, editing, homePinned, title
           {shown.map((p, idx) => {
             const src = HOME_IMAGES[p.id];
             return (
-              <image-slot key={p.id} id={"home-" + p.id} shape="rect" fit="cover" position="50% 50%"
+              <image-slot key={p.id} id={"home-" + p.id} alt={"Emirhan Altuner, " + String(p.title || "").replace(/<[^>]*>/g, "")} shape="rect" fit="cover" position="50% 50%"
                           {...(src ? { src } : {})} data-store-width="2600" data-store="home"
                           class={idx === i ? "on" : ""}
                           placeholder={"drop image — " + p.title}></image-slot>
@@ -110,13 +118,17 @@ function Home({ go, setFilter, projects, isPublished, editing, homePinned, title
                     aria-label={"Open " + current.title}
                     onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)}
                     onClick={() => go("detail", current.id)}>
-              <span className="home-ttl">{current.title}</span>
-              {discLines.length > 0 && (
-                <span className="home-sub">
-                  {discLines.map((l, k) => <span key={k} className="home-sub-line">{l}</span>)}
-                </span>
-              )}
-              {current.year && <span className="home-sub home-yr">{current.year}</span>}
+              {/* desktop: laid out on the picture (display:contents);
+                  mobile: a caption under the picture */}
+              <span className="home-cap" key={current.id}>
+                <span className="home-ttl">{current.title}</span>
+                {discLines.length > 0 && (
+                  <span className="home-sub">
+                    {discLines.map((l, k) => <span key={k} className="home-sub-line">{l}</span>)}
+                  </span>
+                )}
+                {current.year && <span className="home-sub home-yr">{current.year}</span>}
+              </span>
             </button>
           )}
         </div>

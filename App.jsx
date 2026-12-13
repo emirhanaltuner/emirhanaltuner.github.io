@@ -168,7 +168,7 @@ const INFO_PAGES = [
       { id: "bio", type: "text", w: 720, x: 1, y: 1, fontSize: 17, lineHeight: 1.72, body: [
         "Emirhan Altuner is an Istanbul-based exhibition designer, scenographer and researcher with ten years of experience in cultural institutions. He is the Spatial Design and Production Manager at SALT, where he has been actively involved for the research, design, production, and installation since 2016. Working across both archival material and contemporary art, he develops spatial narratives through temporary structures, graphic systems, and adaptive reuse.",
         "Alongside his design practice, he initiated <a data-goto=\"trash\" class=\"bio-link\"><em>Trash</em></a> in 2026, the program built from exhibition remnants accumulated over fifteen years of SALT's history, accompanied by a series of talks and workshops. The project extends his ongoing interest in alternative modes of circulating knowledge and material resources generated through exhibition-making.",
-        "Holding both bachelor's and master's degrees from the Istanbul Technical University (ITU), Faculty of Architecture, his master's thesis, <a href=\"https://tez.yok.gov.tr/UlusalTezMerkezi/tezDetay.jsp?id=dHnm5YtCeMaCBFt-loNKNg&no=Flm2FRjYRUH-gNNDDuyiVQ\" target=\"_blank\" rel=\"noopener\"><em>Aurama: A Kind of Optic Assistant in the Fiction-Space</em></a>, explores the physical and conceptual production of fictive spaces through film, theater, exhibition, and scenography from cinematographic and theoretical perspectives. He has been teaching at the Architectural Drawing Studio at Istanbul Bilgi University since 2023.",
+        "Holding both bachelor's and master's degrees from the Istanbul Technical University (ITU), Faculty of Architecture, his master's thesis, <a href=\"https://polen.itu.edu.tr/entities/publication/75868eb8-5ed8-4986-8a39-23e14ae14ccb\" target=\"_blank\" rel=\"noopener\"><em>Aurama: A Kind of Optic Assistant in the Fiction-Space</em></a>, explores the physical and conceptual production of fictive spaces through film, theater, exhibition, and scenography from cinematographic and theoretical perspectives. He has been teaching at the Architectural Drawing Studio at Istanbul Bilgi University since 2023.",
         "He was recognized as one of Turkey's Young Architects Under 40 by <a href=\"https://thecircle-o.com/en/gemss23\" target=\"_blank\" rel=\"noopener\">The Circle</a> in 2023.",
       ] },
       { id: "awards", type: "text", w: 720, x: 1, y: 26, fontSize: 15, lineHeight: 1.7, body: [
@@ -339,7 +339,84 @@ function toOgJpeg(src) {
   });
 }
 
+// Small WebP copy of an image (longest side ≤ max px) for the Works hover
+// preview — a fraction of the full picture's size. Returns base64.
+function toThumbWebp(src, max) {
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.onload = () => {
+      try {
+        const k = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+        const c = document.createElement("canvas");
+        c.width = Math.max(1, Math.round(img.naturalWidth * k));
+        c.height = Math.max(1, Math.round(img.naturalHeight * k));
+        c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+        // WebP where the browser can encode it; Safari can't, so JPEG there.
+        let u = c.toDataURL("image/webp", 0.82), ext = "webp";
+        if (!/^data:image\/webp/.test(u)) { u = c.toDataURL("image/jpeg", 0.84); ext = "jpg"; }
+        resolve(/^data:image\/(webp|jpeg)/.test(u) ? { b64: u.split(",")[1], ext } : null);
+      } catch (e) { resolve(null); }
+    };
+    img.onerror = () => resolve(null);
+    img.src = src;
+  });
+}
+// Subresource-integrity hash of a CDN script (best effort; null if the editor
+// can't fetch it — the tag is then written without integrity).
+async function sriOf(url) {
+  try {
+    const r = await fetch(url);
+    if (!r.ok) return null;
+    const h = new Uint8Array(await crypto.subtle.digest("SHA-384", await r.arrayBuffer()));
+    let bin = ""; for (let i = 0; i < h.length; i++) bin += String.fromCharCode(h[i]);
+    return "sha384-" + btoa(bin);
+  } catch (e) { return null; }
+}
+const EXPORTED_THUMBS_KEY = "atelier:exported-thumbs:v1";
+const EXPORTED_FILES_KEY = "atelier:exported-files:v1";
+// Short content hash for file names / cache-busting (falls back to FNV-1a).
+async function shortHash(text) {
+  try { return (await sha256Hex(text)).slice(0, 10); }
+  catch (e) { let h = 0x811c9dc5; for (let i = 0; i < text.length; i++) { h ^= text.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return h.toString(16); }
+}
+
+// ── Logo glide between pages ──
+// Whenever the logo sits at a different size / place on the next page (home's
+// large logo ↔ the small corner logo on Works / projects, the centred one on
+// About / Contact, the shrunk header after scrolling…), it glides from where
+// it was to where it now is — growing or shrinking — instead of jumping.
+function visibleLogo() {
+  const els = document.querySelectorAll(".hm-logo, .topbar-logo");
+  for (const el of els) {
+    const r = el.getBoundingClientRect();
+    if (r.width > 0 && r.height > 0 && el.getClientRects().length) return el;
+  }
+  return null;
+}
+function captureLogo() {
+  const el = visibleLogo();
+  window.__logoFrom = el ? el.getBoundingClientRect() : null;
+}
+function animateLogo() {
+  const from = window.__logoFrom;
+  window.__logoFrom = null;
+  const el = visibleLogo();
+  if (!from || !el || !el.animate) return;
+  try { if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return; } catch (e) {}
+  const to = el.getBoundingClientRect();
+  const dx = (from.left + from.width / 2) - (to.left + to.width / 2);
+  const dy = (from.top + from.height / 2) - (to.top + to.height / 2);
+  const k = from.width / (to.width || 1);
+  if (Math.abs(dx) < 2 && Math.abs(dy) < 2 && Math.abs(k - 1) < 0.02) return;
+  el.animate([
+    { transform: "translate(" + dx + "px," + dy + "px) scale(" + k + ")" },
+    { transform: "none" },
+  ], { duration: 650, easing: "cubic-bezier(.33,0,.2,1)" });
+}
+
 function isRoutedSite() {
+  // the editing page (/edit/) is one page: it switches views in place
+  if (window.__EDIT_SITE) return false;
   try {
     const h = location.hostname;
     return /(^|\.)emirhanaltuner\.com$/.test(h) || /\.github\.io$/.test(h) || h === "localhost" || h === "127.0.0.1";
@@ -419,6 +496,7 @@ function pageHtml(template, o) {
     img ? '<meta property="og:image" content="' + img + '" />' : "",
     img && /\.jpg$/.test(img) ? '<meta property="og:image:width" content="' + OG_W + '" /><meta property="og:image:height" content="' + OG_H + '" />' : "",
     '<meta name="twitter:card" content="' + (img ? "summary_large_image" : "summary") + '" />',
+    o.ld ? '<script type="application/ld+json">' + JSON.stringify(o.ld).replace(/</g, "\\u003c") + "</script>" : "",
   ].filter(Boolean).join("\n");
   const html = template.replace(/<base[^>]*>\s*/i, "").replace(/<title>[\s\S]*?<\/title>\s*/i, "");
   // Right after <meta charset> (which must stay first), else right after <head>.
@@ -543,7 +621,29 @@ function App() {
     [allProjects, headers]
   );
   const popRef = React.useRef(false);
-  const go = (p, id) => { popRef.current = false; if (id) setSelId(id); setPage(p); setSelBlock(null); window.scrollTo(0, 0); };
+  const pageRef = React.useRef(page); pageRef.current = page;
+  const selRef = React.useRef(selId); selRef.current = selId;
+  const leaveRef = React.useRef(0);
+  const go = (p, id) => {
+    const doGo = () => {
+      leaveRef.current = 0;
+      popRef.current = false;
+      // Leaving a project for Works → the list scrolls back to that project.
+      if (p === "projects" && pageRef.current === "detail") window.__worksReturnTo = (routeMerged && routeMerged.id) || selRef.current;
+      captureLogo();
+      if (id) setSelId(id); setPage(p); setSelBlock(null); window.scrollTo(0, 0);
+      document.body.classList.remove("page-leaving");
+    };
+    // The page you leave fades out (~0.2 s) before the next one fades in, so
+    // nothing vanishes in one cut. The logo stays put and glides instead.
+    let reduce = false;
+    try { reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
+    if (reduce || t.editLayout) { clearTimeout(leaveRef.current); return doGo(); }
+    document.body.classList.add("page-leaving");
+    clearTimeout(leaveRef.current);
+    leaveRef.current = setTimeout(doGo, 220);
+  };
+  React.useLayoutEffect(() => { animateLogo(); }, [page]);
   const isInfoPage = page === "about" || page === "contact";
   const infoBase = isInfoPage ? INFO_PAGES.find((ip) => ip.id === page) : null;
   // selId can be an id or (from a shared link) an address slug — resolve either.
@@ -567,6 +667,10 @@ function App() {
         else history.pushState(null, "", target);
       } catch (e) {}
     }
+    // Count each page change in GoatCounter (it counts the first load itself).
+    if (!firstSyncRef.current && target !== cur) {
+      try { if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({ path: target }); } catch (e) {}
+    }
     firstSyncRef.current = false; popRef.current = false;
   }, [page, selId, filter, routeMissing, hydrated, routeMerged && projectSlug(routeMerged)]);
   // Browser Back / Forward.
@@ -574,6 +678,8 @@ function App() {
     if (!ROUTED) return;
     const onPop = () => {
       const r = parseRoute(location.pathname, location.search);
+      if (r.page === "projects" && pageRef.current === "detail") window.__worksReturnTo = selRef.current;
+      captureLogo();
       popRef.current = true;
       setPage(r.page); setSelId(r.selId); setFilter(r.filter); setSelBlock(null);
       window.scrollTo(0, 0);
@@ -596,10 +702,140 @@ function App() {
   const buildSitePages = async (withImages, onStatus) => {
     const r = await fetch("index.html", { cache: "no-store" });
     if (!r.ok) throw new Error("Could not read index.html to build the pages.");
-    const tpl = await r.text();
+    // The editing page's own block (/edit/ only) never goes into the live pages.
+    const rawTpl = await r.text();
+    const srcTpl = rawTpl.replace(/<!--EDIT-ONLY-->[\s\S]*?<!--\/EDIT-ONLY-->\s*/g, "");
     const lay = contentRef.current.layouts || {};
     const pub = mergedProjects.filter(publishedOf);
     const out = [];
+
+    // ── Speed 1: compile the site's code ONCE here, so visitors no longer
+    // download Babel (~900 KB) and compile every .jsx file in their browser.
+    // Every text/babel script (in page order) → one plain app.js.
+    if (onStatus) onStatus("Compiling code…");
+    if (!window.Babel || !window.Babel.transform) throw new Error("Compiler not available — reload the editor and try again.");
+    let bundle = "";
+    for (const m of srcTpl.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)) {
+      if (!/type=["']text\/babel["']/i.test(m[1])) continue;
+      const src = (m[1].match(/\ssrc=["']([^"']+)["']/i) || [])[1];
+      let code = m[2];
+      if (src) {
+        const fr = await fetch(src.split("?")[0], { cache: "no-store" });
+        if (!fr.ok) throw new Error("Could not read " + src + ".");
+        code = await fr.text();
+        // the source itself also goes up, for the editing page (/edit/)
+        out.push({ path: src.split("?")[0], text: code });
+        // The editing panel never runs on the live site — ship a stub instead
+        // (smaller download, faster start). The editor here keeps the real one.
+        if (/(^|\/)GridTweaks\.jsx$/i.test(src.split("?")[0])) code = "function GridTweaks() { return null; }\nwindow.GridTweaks = GridTweaks;";
+      }
+      try {
+        bundle += "\n;/* ── " + (src || "start") + " ── */\n" +
+          window.Babel.transform(code, { presets: ["react"], sourceType: "script" }).code + "\n";
+      } catch (e) { throw new Error("Code error in " + (src || "start script") + ": " + e.message); }
+    }
+    const appVer = await shortHash(bundle);
+    // The editing page: emirhanaltuner.com/edit/ (this editor, without Claude).
+    out.push({ path: "edit/index.html", text: rawTpl });
+    out.push({ path: "app.js", text: bundle });
+
+    // ── Speed 2: small WebP copies of each project's Works hover picture
+    // (media/<slot>-<hash>.webp), so the preview pops up at once. Only new or
+    // changed ones go into the zip; the list is written into every page.
+    const thumbs = {}, newThumbs = {};
+    let knownThumbs = {};
+    try { knownThumbs = JSON.parse(localStorage.getItem(EXPORTED_THUMBS_KEY)) || {}; } catch (e) {}
+    const store = window.__imageSlotStore;
+    // Editing page (/edit/): pictures not changed in this browser are already on
+    // GitHub — take their entries from the live site instead of rebuilding them.
+    const live = window.__EDIT_SITE ? window.__editLive : null;
+    if (window.__EDIT_SITE && !(live && live.files && live.thumbs))
+      throw new Error("Could not read the live site's picture list. Check the connection and try again.");
+    const unchanged = (slot) => !!(live && store && !window.__editOverlayHas(store.fileFor(slot)));
+    for (const p of pub) {
+      const bid = window.previewBlockId ? window.previewBlockId(p, lay[p.id] || p.layout || []) : null;
+      if (!bid || !store) continue;
+      const slot = p.id + "-" + bid;
+      if (unchanged(slot) && live.thumbs[slot]) { thumbs[slot] = live.thumbs[slot]; continue; }
+      try {
+        const fr = await fetch(store.fileFor(slot), { cache: "no-store" });
+        if (!fr.ok) continue;
+        const txt = await fr.text();
+        let v = (JSON.parse(txt) || {})[slot];
+        if (typeof v === "string") v = { u: v };
+        if (!v || !/^data:image\//i.test(v.u || "")) continue;
+        const base = "media/" + slot.replace(/[^a-z0-9_-]/gi, "_") + "-" + (await shortHash(txt));
+        let path = knownThumbs[base + ".webp"] ? base + ".webp" : knownThumbs[base + ".jpg"] ? base + ".jpg" : null;
+        if (!path) {
+          if (onStatus) onStatus("Hover picture: " + stripHtml(p.title) + "…");
+          const th = await toThumbWebp(v.u, 1280);
+          if (!th) continue;
+          path = base + "." + th.ext;
+          out.push({ path, b64: th.b64 });
+          newThumbs[path] = 1;
+        }
+        thumbs[slot] = [path, Number(v.s) || 1, Number(v.x) || 0, Number(v.y) || 0];
+      } catch (e) {}
+    }
+    out.newThumbs = newThumbs;
+
+    // ── Speed 3: every picture as its own file (media/full/<slot>-<hash>.<ext>),
+    // straight from the stored image (no re-encoding). The browser loads them
+    // lazily and caches them, instead of downloading big base64 text files.
+    // Only new or changed ones go into the zip; the list is written into every page.
+    const files = {}, newFiles = {};
+    let knownFiles = {};
+    try { knownFiles = JSON.parse(localStorage.getItem(EXPORTED_FILES_KEY)) || {}; } catch (e) {}
+    let shardNames = store ? (await store.listFiles()).filter((f) => f !== store.indexFile) : [];
+    if (live) {
+      for (const sid of Object.keys(live.files)) if (unchanged(sid)) files[sid] = live.files[sid];
+      shardNames = shardNames.filter((fn) => window.__editOverlayHas(fn));
+    }
+    let nShard = 0;
+    for (const fn of shardNames) {
+      nShard++;
+      if (onStatus && nShard % 8 === 1) onStatus("Picture files " + nShard + "/" + shardNames.length + "…");
+      try {
+        const fr = await fetch(fn, { cache: "no-store" });
+        if (!fr.ok) continue;
+        const j = JSON.parse(await fr.text()) || {};
+        for (const sid of Object.keys(j)) {
+          let v = j[sid];
+          if (typeof v === "string") v = { u: v };
+          const m = v && /^data:image\/(webp|jpeg|jpg|png|gif|avif);base64,/i.exec(v.u || "");
+          if (!m) continue;
+          const ext = { jpeg: "jpg" }[m[1].toLowerCase()] || m[1].toLowerCase();
+          const b64 = v.u.slice(m[0].length);
+          const path = "media/full/" + sid.replace(/[^a-z0-9_-]/gi, "_") + "-" + (await shortHash(b64)) + "." + ext;
+          if (!knownFiles[path]) { out.push({ path, b64 }); newFiles[path] = 1; }
+          files[sid] = [path, Number(v.s) || 1, Number(v.x) || 0, Number(v.y) || 0];
+        }
+      } catch (e) {}
+    }
+    out.newFiles = newFiles;
+
+    // The live page template: production React (smaller, faster), no Babel,
+    // one compiled app.js, and the hover-picture list for image-slot.js.
+    const REACT = "https://unpkg.com/react@18.3.1/umd/react.production.min.js";
+    const REACT_DOM = "https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js";
+    const tag = async (u) => { const i = await sriOf(u); return '<script src="' + u + '"' + (i ? ' integrity="' + i + '"' : "") + ' crossorigin="anonymous"></script>'; };
+    const reactTag = await tag(REACT), reactDomTag = await tag(REACT_DOM);
+    let firstBabel = true;
+    let tpl = srcTpl
+      .replace(/<script[^>]*\/react@[^"']*\/umd\/react\.development\.js[^>]*><\/script>/i, () => reactTag)
+      .replace(/<script[^>]*\/react-dom@[^"']*\/umd\/react-dom\.development\.js[^>]*><\/script>/i, () => reactDomTag)
+      .replace(/<script[^>]*@babel\/standalone[^>]*><\/script>\s*/i, "")
+      .replace(/<script\b[^>]*type=["']text\/babel["'][^>]*>[\s\S]*?<\/script>\s*/gi, () => {
+        if (!firstBabel) return "";
+        firstBabel = false;
+        return '<script src="app.js?v=' + appVer + '"></script>\n';
+      })
+      .replace(/<script src="image-slot\.js[^"]*"><\/script>/i, (m) =>
+        "<script>window.__IMG_THUMBS=" + JSON.stringify(thumbs).replace(/</g, "\\u003c") +
+        ";window.__IMG_FILES=" + JSON.stringify(files).replace(/</g, "\\u003c") + ";</script>\n  " + m);
+    if (firstBabel || !/app\.js\?v=/.test(tpl)) throw new Error("Could not prepare the page template.");
+    // Visitor counter (GoatCounter) — live site only, so editing here isn't counted.
+    tpl = tpl.replace(/<\/head>/i, '<script data-goatcounter="https://emirhanportfolio.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>\n</head>');
     // Preview pictures: og/<slug>.jpg per project.
     const ogOk = {};
     for (const p of pub) {
@@ -616,11 +852,38 @@ function App() {
     const trash = pub.find((p) => p.id === "trash");
     const OG_DEFAULT = (trash && ogOk.trash) ? ogFor(trash) : "images/trash.webp";
     const add = (file, o) => out.push({ path: file, text: pageHtml(tpl, o) });
-    add("index.html", { path: "/", title: SITE_NAME, desc: SITE_DESC, image: OG_DEFAULT });
+    // Hidden "who is this" card for Google (schema.org Person + WebSite), on the
+    // home and About pages. The description is the About text's first sentence
+    // and the profiles are the Instagram / LinkedIn links on the Contact page,
+    // so it stays in step with what you write there.
+    const blocksText = (pid) => (lay[pid] || (INFO_PAGES.find((x) => x.id === pid) || {}).layout || [])
+      .filter((b) => b.type === "text").map((b) => [].concat(b.body || []).join("\n"));
+    const aboutHtml = blocksText("about")[0] || "";
+    const firstSentence = (stripHtml(aboutHtml).match(/^.*?[.!?](\s|$)/) || [stripHtml(aboutHtml)])[0].trim();
+    const sameAs = [...new Set(blocksText("contact").concat(blocksText("about")).join("\n")
+      .match(/https?:\/\/(?:www\.)?(?:instagram\.com|linkedin\.com)\/[^"'\s<>]+/gi) || [])];
+    const PERSON_ID = SITE_URL + "/#person";
+    const personLd = {
+      "@context": "https://schema.org",
+      "@graph": [
+        { "@type": "Person", "@id": PERSON_ID, name: SITE_NAME, url: SITE_URL + "/",
+          description: firstSentence || SITE_DESC,
+          jobTitle: "Exhibition Designer, Scenographer and Researcher",
+          worksFor: { "@type": "Organization", name: "SALT", url: "https://saltonline.org" },
+          address: { "@type": "PostalAddress", addressLocality: "Istanbul", addressCountry: "TR" },
+          knowsAbout: ["Exhibition design", "Scenography", "Spatial design", "Communication design", "Curatorial research"],
+          ...(OG_DEFAULT ? { image: SITE_URL + "/" + OG_DEFAULT } : {}),
+          ...(sameAs.length ? { sameAs } : {}) },
+        { "@type": "WebSite", "@id": SITE_URL + "/#website", url: SITE_URL + "/", name: SITE_NAME,
+          publisher: { "@id": PERSON_ID }, inLanguage: "en" },
+      ],
+    };
+    add("index.html", { path: "/", title: SITE_NAME, desc: SITE_DESC, image: OG_DEFAULT, ld: personLd });
     add("404.html", { path: "/", title: SITE_NAME, desc: SITE_DESC, image: OG_DEFAULT, noindex: true });
     add("projects/index.html", { path: "/projects/", title: "Works — " + SITE_NAME, desc: "Selected exhibition design, scenography, communication design and programs by " + SITE_NAME + ".", image: OG_DEFAULT });
     const aboutLayout = lay.about || (INFO_PAGES.find((x) => x.id === "about") || {}).layout || [];
-    add("about/index.html", { path: "/about/", title: "About — " + SITE_NAME, desc: describeProject({ title: "About" }, aboutLayout), image: OG_DEFAULT });
+    add("about/index.html", { path: "/about/", title: "About — " + SITE_NAME, desc: describeProject({ title: "About" }, aboutLayout), image: OG_DEFAULT,
+      ld: { ...personLd, "@graph": [personLd["@graph"][0], { "@type": "ProfilePage", url: SITE_URL + "/about/", mainEntity: { "@id": PERSON_ID } }] } });
     add("contact/index.html", { path: "/contact/", title: "Contact — " + SITE_NAME, desc: "Get in touch with " + SITE_NAME + ".", image: OG_DEFAULT });
     for (const p of pub) {
       const slug = projectSlug(p);
@@ -636,12 +899,12 @@ function App() {
     const urls = ["/", "/projects/", "/about/", "/contact/", ...pub.map((p) => "/projects/" + encodeURIComponent(projectSlug(p)) + "/")];
     out.push({ path: "sitemap.xml", text: '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
       urls.map((u) => "  <url><loc>" + SITE_URL + u + "</loc></url>").join("\n") + "\n</urlset>\n" });
-    out.push({ path: "robots.txt", text: "User-agent: *\nAllow: /\nSitemap: " + SITE_URL + "/sitemap.xml\n" });
+    out.push({ path: "robots.txt", text: "User-agent: *\nAllow: /\nDisallow: /edit/\nSitemap: " + SITE_URL + "/sitemap.xml\n" });
     // The site's own code: every local script index.html loads (App.jsx, Home.jsx,
     // TopBar.jsx, image-slot.js …), so code changes made here go live with the save.
-    const codeFiles = [...tpl.matchAll(/<script[^>]*\ssrc="([^"]+)"/gi)].map((m) => m[1].split("?")[0])
+    const codeFiles = [...srcTpl.matchAll(/<script[^>]*\ssrc="([^"]+)"/gi)].map((m) => m[1].split("?")[0])
       .filter((u) => u && !/^(https?:)?\/\//i.test(u) && !u.startsWith("/") && !u.includes(".."));
-    for (const f of [...new Set(codeFiles)]) {
+    for (const f of [...new Set(codeFiles)].filter((u) => !/\.jsx$/i.test(u))) {
       try { const a = await fetch(f, { cache: "no-store" }); if (a.ok) out.push({ path: f, text: await a.text() }); } catch (e) {}
     }
     // Self-hosted fonts + site icons (binary → base64).
@@ -790,6 +1053,7 @@ function App() {
     // only the NEW or CHANGED image files, and (optionally) link-preview pictures.
     exportUpdate: async (withPreviews, onStatus) => {
       const say = onStatus || (() => {});
+      if (window.__editSeed) await window.__editSeed;
       say("Building pages…");
       const files = await buildSitePages(!!withPreviews, say);
       files.push({ path: "atelier-content.state.json", text: JSON.stringify(contentRef.current) });
@@ -800,6 +1064,8 @@ function App() {
       say("Checking images…");
       const names = window.__imageSlotStore ? await window.__imageSlotStore.listFiles() : [];
       for (const fn of names) {
+        // editing page: only files changed in this browser differ from GitHub
+        if (window.__EDIT_SITE && !window.__editOverlayHas(fn)) continue;
         try {
           const r = await fetch(fn, { cache: "no-store" });
           if (!r.ok) continue;
@@ -814,15 +1080,35 @@ function App() {
         } catch (e) {}
       }
       say("Zipping…");
-      const zip = makeZip(files);
+      // GitHub's upload page takes at most 100 files at a time, so a big update
+      // is split into several zips (pictures first, pages + code in the last
+      // one) — upload them one after another, in order.
+      const MAX = 95;
+      const media = files.filter((f) => /^media\//.test(f.path)), rest = files.filter((f) => !/^media\//.test(f.path));
+      const groups = [];
+      for (let i = 0; i < media.length; i += MAX) groups.push(media.slice(i, i + MAX));
+      for (let i = 0; i < rest.length; i += MAX) groups.push(rest.slice(i, i + MAX));
+      if (!groups.length) groups.push([]);
       const d = new Date(), pad = (n) => String(n).padStart(2, "0");
-      const name = "site-update-" + d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()) + "-" + pad(d.getHours()) + pad(d.getMinutes()) + ".zip";
-      const url = URL.createObjectURL(zip);
-      const a = document.createElement("a"); a.href = url; a.download = name;
-      document.body.appendChild(a); a.click();
-      setTimeout(() => { try { document.body.removeChild(a); } catch (e) {} URL.revokeObjectURL(url); }, 1000);
+      const stamp = "site-update-" + d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()) + "-" + pad(d.getHours()) + pad(d.getMinutes());
+      for (let g = 0; g < groups.length; g++) {
+        const zip = makeZip(groups[g]);
+        const name = stamp + (groups.length > 1 ? "-part" + (g + 1) + "of" + groups.length : "") + ".zip";
+        const url = URL.createObjectURL(zip);
+        const a = document.createElement("a"); a.href = url; a.download = name;
+        document.body.appendChild(a); a.click();
+        setTimeout(() => { try { document.body.removeChild(a); } catch (e) {} URL.revokeObjectURL(url); }, 4000);
+        if (g < groups.length - 1) await new Promise((r) => setTimeout(r, 900));
+      }
       try { localStorage.setItem(EXPORTED_KEY, JSON.stringify(Object.assign(record, packed))); } catch (e) {}
-      return { files: files.length, images: Object.keys(packed).length };
+      try {
+        let kt = {}; try { kt = JSON.parse(localStorage.getItem(EXPORTED_THUMBS_KEY)) || {}; } catch (e) {}
+        localStorage.setItem(EXPORTED_THUMBS_KEY, JSON.stringify(Object.assign(kt, files.newThumbs || {})));
+        let kf = {}; try { kf = JSON.parse(localStorage.getItem(EXPORTED_FILES_KEY)) || {}; } catch (e) {}
+        localStorage.setItem(EXPORTED_FILES_KEY, JSON.stringify(Object.assign(kf, files.newFiles || {})));
+      } catch (e) {}
+      if (window.__editMarkExported) { window.__editMarkExported(); window.__editRefreshBar && window.__editRefreshBar(); }
+      return { files: files.length, images: Object.keys(packed).length, parts: groups.length };
     },
   };
 
@@ -833,6 +1119,33 @@ function App() {
     const o = publishedProjects[p.id];
     return o !== undefined ? o : (p.published !== false);
   };
+
+  // Previous / next project (project page): steps through the Works list for
+  // the current filter, wrapping around; falls back to all published projects
+  // when this one isn't in the filtered list.
+  let prevP = null, nextP = null;
+  if (page === "detail" && routeMerged && window.worksList) {
+    let list = window.worksList(mergedProjects, filter, isPublished, t.editLayout);
+    if (!list.some((x) => x.id === routeMerged.id)) list = window.worksList(mergedProjects.map((x) => ({ ...x, selected: true })), "all", isPublished, t.editLayout);
+    const i = list.findIndex((x) => x.id === routeMerged.id);
+    if (i >= 0 && list.length > 1) {
+      prevP = list[(i - 1 + list.length) % list.length];
+      nextP = list[(i + 1) % list.length];
+    }
+  }
+  // Desktop: ← / → keys move between projects (not while typing or editing).
+  React.useEffect(() => {
+    if (page !== "detail" || t.editLayout || !prevP || !nextP) return;
+    const onKey = (e) => {
+      if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+      const tg = e.target;
+      if (tg && (tg.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(tg.tagName))) return;
+      if (e.key === "ArrowLeft") go("detail", prevP.id);
+      else if (e.key === "ArrowRight") go("detail", nextP.id);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [page, t.editLayout, prevP && prevP.id, nextP && nextP.id]);
 
   return (
     <div className={"ds-page app page-" + page + (t.editLayout ? " editing" : "")}>
@@ -846,7 +1159,8 @@ function App() {
                 editing={t.editLayout} headOverride={headOverride}
                 onHeaderChange={actions.updateHeader}
                 selectedId={t.editLayout ? selBlock : null}
-                onSelect={setSelBlock} onChange={actions.update} />
+                onSelect={setSelBlock} onChange={actions.update}
+                prevP={prevP} nextP={nextP} go={go} />
       )}
       {isInfoPage && (
         <InfoGrid page={page} project={project} layout={layout} tweaks={t}

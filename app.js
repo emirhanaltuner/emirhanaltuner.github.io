@@ -3558,6 +3558,8 @@ function animateLogo() {
   });
 }
 function isRoutedSite() {
+  // the editing page (/edit/) is one page: it switches views in place
+  if (window.__EDIT_SITE) return false;
   try {
     const h = location.hostname;
     return /(^|\.)emirhanaltuner\.com$/.test(h) || /\.github\.io$/.test(h) || h === "localhost" || h === "127.0.0.1";
@@ -3953,7 +3955,9 @@ function App() {
       cache: "no-store"
     });
     if (!r.ok) throw new Error("Could not read index.html to build the pages.");
-    const srcTpl = await r.text();
+    // The editing page's own block (/edit/ only) never goes into the live pages.
+    const rawTpl = await r.text();
+    const srcTpl = rawTpl.replace(/<!--EDIT-ONLY-->[\s\S]*?<!--\/EDIT-ONLY-->\s*/g, "");
     const lay = contentRef.current.layouts || {};
     const pub = mergedProjects.filter(publishedOf);
     const out = [];
@@ -3974,6 +3978,11 @@ function App() {
         });
         if (!fr.ok) throw new Error("Could not read " + src + ".");
         code = await fr.text();
+        // the source itself also goes up, for the editing page (/edit/)
+        out.push({
+          path: src.split("?")[0],
+          text: code
+        });
         // The editing panel never runs on the live site — ship a stub instead
         // (smaller download, faster start). The editor here keeps the real one.
         if (/(^|\/)GridTweaks\.jsx$/i.test(src.split("?")[0])) code = "function GridTweaks() { return null; }\nwindow.GridTweaks = GridTweaks;";
@@ -3988,6 +3997,11 @@ function App() {
       }
     }
     const appVer = await shortHash(bundle);
+    // The editing page: emirhanaltuner.com/edit/ (this editor, without Claude).
+    out.push({
+      path: "edit/index.html",
+      text: rawTpl
+    });
     out.push({
       path: "app.js",
       text: bundle
@@ -4003,10 +4017,19 @@ function App() {
       knownThumbs = JSON.parse(localStorage.getItem(EXPORTED_THUMBS_KEY)) || {};
     } catch (e) {}
     const store = window.__imageSlotStore;
+    // Editing page (/edit/): pictures not changed in this browser are already on
+    // GitHub — take their entries from the live site instead of rebuilding them.
+    const live = window.__EDIT_SITE ? window.__editLive : null;
+    if (window.__EDIT_SITE && !(live && live.files && live.thumbs)) throw new Error("Could not read the live site's picture list. Check the connection and try again.");
+    const unchanged = slot => !!(live && store && !window.__editOverlayHas(store.fileFor(slot)));
     for (const p of pub) {
       const bid = window.previewBlockId ? window.previewBlockId(p, lay[p.id] || p.layout || []) : null;
       if (!bid || !store) continue;
       const slot = p.id + "-" + bid;
+      if (unchanged(slot) && live.thumbs[slot]) {
+        thumbs[slot] = live.thumbs[slot];
+        continue;
+      }
       try {
         const fr = await fetch(store.fileFor(slot), {
           cache: "no-store"
@@ -4046,7 +4069,11 @@ function App() {
     try {
       knownFiles = JSON.parse(localStorage.getItem(EXPORTED_FILES_KEY)) || {};
     } catch (e) {}
-    const shardNames = store ? (await store.listFiles()).filter(f => f !== store.indexFile) : [];
+    let shardNames = store ? (await store.listFiles()).filter(f => f !== store.indexFile) : [];
+    if (live) {
+      for (const sid of Object.keys(live.files)) if (unchanged(sid)) files[sid] = live.files[sid];
+      shardNames = shardNames.filter(fn => window.__editOverlayHas(fn));
+    }
     let nShard = 0;
     for (const fn of shardNames) {
       nShard++;
@@ -4238,7 +4265,7 @@ function App() {
     });
     out.push({
       path: "robots.txt",
-      text: "User-agent: *\nAllow: /\nSitemap: " + SITE_URL + "/sitemap.xml\n"
+      text: "User-agent: *\nAllow: /\nDisallow: /edit/\nSitemap: " + SITE_URL + "/sitemap.xml\n"
     });
     // The site's own code: every local script index.html loads (App.jsx, Home.jsx,
     // TopBar.jsx, image-slot.js …), so code changes made here go live with the save.
@@ -4510,6 +4537,7 @@ function App() {
     // only the NEW or CHANGED image files, and (optionally) link-preview pictures.
     exportUpdate: async (withPreviews, onStatus) => {
       const say = onStatus || (() => {});
+      if (window.__editSeed) await window.__editSeed;
       say("Building pages…");
       const files = await buildSitePages(!!withPreviews, say);
       files.push({
@@ -4525,6 +4553,8 @@ function App() {
       say("Checking images…");
       const names = window.__imageSlotStore ? await window.__imageSlotStore.listFiles() : [];
       for (const fn of names) {
+        // editing page: only files changed in this browser differ from GitHub
+        if (window.__EDIT_SITE && !window.__editOverlayHas(fn)) continue;
         try {
           const r = await fetch(fn, {
             cache: "no-store"
@@ -4597,6 +4627,10 @@ function App() {
         } catch (e) {}
         localStorage.setItem(EXPORTED_FILES_KEY, JSON.stringify(Object.assign(kf, files.newFiles || {})));
       } catch (e) {}
+      if (window.__editMarkExported) {
+        window.__editMarkExported();
+        window.__editRefreshBar && window.__editRefreshBar();
+      }
       return {
         files: files.length,
         images: Object.keys(packed).length,

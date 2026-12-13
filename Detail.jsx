@@ -17,7 +17,7 @@ function formatLocation(loc) {
   return (
     <strong className="loc">
       <span className="loc-venue">{venue.toUpperCase()}</span>
-      {rest && <React.Fragment><span className="loc-dot"> • </span>{rest}</React.Fragment>}
+      {rest && <React.Fragment>{" "}<span className="loc-rest"><span className="loc-dot">• </span>{rest}</span></React.Fragment>}
     </strong>
   );
 }
@@ -49,9 +49,26 @@ function Editable({ tag, value, placeholder, className, onCommit }) {
 window.Editable = Editable;
 
 function Detail({ project, layout, tweaks, editing, headOverride, onHeaderChange,
-                  selectedId, onSelect, onChange }) {
+                  selectedId, onSelect, onChange, prevP, nextP, go }) {
   const p = project;
   const gw = (tweaks && tweaks.gridWidth) || 1400;
+  // When the venue doesn't fit beside the year it starts a new line; then the
+  // "|" after the year is dropped (measured with it shown, so it can't flicker).
+  const metaRef = React.useRef(null);
+  React.useLayoutEffect(() => {
+    const el = metaRef.current;
+    if (!el) return;
+    const check = () => {
+      const yr = el.firstElementChild, loc = el.querySelector(".loc");
+      el.classList.remove("loc-wrapped");
+      if (yr && loc && loc.offsetTop > yr.offsetTop + 4) el.classList.add("loc-wrapped");
+    };
+    check();
+    const ro = window.ResizeObserver ? new ResizeObserver(check) : null;
+    if (ro) ro.observe(el);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(check);
+    return () => { if (ro) ro.disconnect(); };
+  }, [p.id, p.year, p.location, editing]);
   const change = onHeaderChange || (() => {});
 
   // Links. Every project page carries // saltonline.org by default; if the project's
@@ -94,12 +111,12 @@ function Detail({ project, layout, tweaks, editing, headOverride, onHeaderChange
                       onCommit={(v) => change({ disciplines: v })} />
           </div>
         ) : (
-          <div className="detail-meta">
+          <div className="detail-meta" ref={metaRef}>
             <span>{p.year}</span>
             {p.location &&
-              <React.Fragment><span className="sep">|</span>{formatLocation(p.location)}</React.Fragment>}
+              <React.Fragment><span className="sep sep-loc">|</span>{formatLocation(p.location)}</React.Fragment>}
             {p.disciplines &&
-              <React.Fragment><span className="sep">|</span><span className="disc">{p.disciplines}</span></React.Fragment>}
+              <React.Fragment><span className="sep sep-disc">|</span><span className="disc">{String(p.disciplines).replace(/\b\w/g, (c) => c.toUpperCase())}</span></React.Fragment>}
           </div>
         )}
 
@@ -132,6 +149,19 @@ function Detail({ project, layout, tweaks, editing, headOverride, onHeaderChange
       </div>
       <MediaGrid project={p} layout={layout} tweaks={tweaks}
                  selectedId={selectedId} onSelect={onSelect} onChange={onChange} />
+      {/* Previous / next project, at the end of the page */}
+      {!editing && prevP && nextP && go && (
+        <nav className="detail-nav" style={{ width: gw }} aria-label="More projects">
+          <a className="dn dn-prev" href="#" onClick={(e) => { e.preventDefault(); go("detail", prevP.id); }}>
+            <span className="dn-arrow" aria-hidden="true">←</span>
+            <span className="dn-title">{prevP.title}</span>
+          </a>
+          <a className="dn dn-next" href="#" onClick={(e) => { e.preventDefault(); go("detail", nextP.id); }}>
+            <span className="dn-title">{nextP.title}</span>
+            <span className="dn-arrow" aria-hidden="true">→</span>
+          </a>
+        </nav>
+      )}
     </div>
   );
 }
