@@ -142,10 +142,23 @@ function Detail({ project, layout, tweaks, editing, headOverride, onHeaderChange
               {linkObjs.map((l, i) => (
                 <a key={i} className="dlink" href={l.href || undefined}
                    target={l.href ? "_blank" : undefined}
-                   rel={l.href ? "noopener noreferrer" : undefined}>{l.label}</a>
+                   rel={l.href ? "noopener noreferrer" : undefined}>
+                  {/* "//" stays plain; the words after it carry a thin underline */}
+                  {/^\/\/\s*/.test(l.label)
+                    ? <React.Fragment>{"// "}<span className="dl-t">{l.label.replace(/^\/\/\s*/, "")}</span></React.Fragment>
+                    : <span className="dl-t">{l.label}</span>}
+                </a>
               ))}
             </div>
         )}
+
+        {/* An optional sentence under the links (e.g. where the project was
+            published). HTML, so it can carry a link; edited as raw text. */}
+        {editing
+          ? <Editable tag="p" className="detail-note" value={p.note}
+                      placeholder="note under the links (optional) — e.g. Published in …"
+                      onCommit={(v) => change({ note: v })} />
+          : (p.note && <p className="detail-note" dangerouslySetInnerHTML={{ __html: p.note }} />)}
       </div>
       <MediaGrid project={p} layout={layout} tweaks={tweaks}
                  selectedId={selectedId} onSelect={onSelect} onChange={onChange} />

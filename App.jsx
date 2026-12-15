@@ -401,8 +401,17 @@ function animateLogo() {
   const from = window.__logoFrom;
   window.__logoFrom = null;
   const el = visibleLogo();
-  if (!from || !el || !el.animate) return;
+  if (!el || !el.animate) return;
   try { if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return; } catch (e) {}
+  // Landing opened fresh (phone or desktop): the logo comes in first (then
+  // the links, the picture and its caption — see the CSS), sliding up like
+  // the Works rows.
+  if (!from) {
+    if (el.classList.contains("hm-logo") || (el.classList.contains("topbar-logo") && document.querySelector(".page-home")))
+      el.animate([{ opacity: 0, transform: "translateY(24px)" }, { opacity: 1, transform: "none" }],
+        { duration: 650, delay: 60, easing: "cubic-bezier(.2,.75,.25,1)", fill: "backwards" });
+    return;
+  }
   const to = el.getBoundingClientRect();
   const dx = (from.left + from.width / 2) - (to.left + to.width / 2);
   const dy = (from.top + from.height / 2) - (to.top + to.height / 2);
@@ -624,9 +633,14 @@ function App() {
   const pageRef = React.useRef(page); pageRef.current = page;
   const selRef = React.useRef(selId); selRef.current = selId;
   const leaveRef = React.useRef(0);
+  // A filter picked in the menu is applied only once the old list has faded
+  // out (in go below), so the list never swaps in one cut.
+  const filterNext = React.useRef(null);
+  const setFilterSoft = React.useCallback((k) => { filterNext.current = k; }, []);
   const go = (p, id) => {
     const doGo = () => {
       leaveRef.current = 0;
+      if (filterNext.current !== null) { setFilter(filterNext.current); filterNext.current = null; }
       popRef.current = false;
       // Leaving a project for Works → the list scrolls back to that project.
       if (p === "projects" && pageRef.current === "detail") window.__worksReturnTo = (routeMerged && routeMerged.id) || selRef.current;
@@ -704,7 +718,9 @@ function App() {
     if (!r.ok) throw new Error("Could not read index.html to build the pages.");
     // The editing page's own block (/edit/ only) never goes into the live pages.
     const rawTpl = await r.text();
-    const srcTpl = rawTpl.replace(/<!--EDIT-ONLY-->[\s\S]*?<!--\/EDIT-ONLY-->\s*/g, "");
+    // …nor the editor's hidden click point (the live site has /edit/ instead).
+    const srcTpl = rawTpl.replace(/<!--EDIT-ONLY-->[\s\S]*?<!--\/EDIT-ONLY-->\s*/g, "")
+      .replace(/<!--ADMIN-DOT-->[\s\S]*?<!--\/ADMIN-DOT-->\s*/g, "");
     const lay = contentRef.current.layouts || {};
     const pub = mergedProjects.filter(publishedOf);
     const out = [];
@@ -1150,8 +1166,8 @@ function App() {
   return (
     <div className={"ds-page app page-" + page + (t.editLayout ? " editing" : "")}>
       <SiteCursor editing={t.editLayout} />
-      <TopBar page={page} filter={filter} setFilter={setFilter} go={go} projects={mergedProjects} filterOrder={filterOrder} />
-      {page === "home" && <Home go={go} setFilter={setFilter} projects={mergedProjects} isPublished={isPublished} editing={t.editLayout} homePinned={homePinned} titleColors={content.homeTitleColors || {}} />}
+      <TopBar page={page} filter={filter} setFilter={setFilterSoft} go={go} projects={mergedProjects} filterOrder={filterOrder} />
+      {page === "home" && <Home go={go} setFilter={setFilterSoft} projects={mergedProjects} isPublished={isPublished} editing={t.editLayout} homePinned={homePinned} titleColors={content.homeTitleColors || {}} />}
       {page === "projects" && <Projects projects={mergedProjects} filter={filter} go={go} layouts={layouts}
                                          isPublished={isPublished} editing={t.editLayout} />}
       {page === "detail" && !routeMissing && (

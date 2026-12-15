@@ -51,9 +51,13 @@ function Home({ go, setFilter, projects, isPublished, editing, homePinned, title
   // Phones: each new picture shows in its own colours for a moment, then
   // eases into the orange duotone (CSS keys off .is-toned, mobile only).
   const [toned, setToned] = React.useState(false);
+  // (the first picture arrives late in the opening sequence, so it keeps its
+  // own colours a little longer)
+  const tonedFirst = React.useRef(true);
   React.useEffect(() => {
     setToned(false);
-    const t = setTimeout(() => setToned(true), 1600);
+    const t = setTimeout(() => setToned(true), tonedFirst.current ? 2800 : 1600);
+    tonedFirst.current = false;
     return () => clearTimeout(t);
   }, [i]);
   const stageRef = React.useRef(null);
@@ -74,11 +78,26 @@ function Home({ go, setFilter, projects, isPublished, editing, homePinned, title
   }, [paused, shown.length]);
 
   const current = shown[i] || shown[0];
+  // Caption (phones): the old one fades out, then the new one slides in —
+  // the very first one arrives last in the opening sequence (.first).
+  const [capI, setCapI] = React.useState(i);
+  const [capOut, setCapOut] = React.useState(false);
+  const firstCap = React.useRef(true);
+  React.useEffect(() => {
+    if (capI === i) return;
+    let phone = false;
+    try { phone = window.matchMedia("(max-width: 1100px)").matches; } catch (e) {}
+    if (!phone) { firstCap.current = false; setCapI(i); return; }
+    setCapOut(true);
+    const t = setTimeout(() => { firstCap.current = false; setCapI(i); setCapOut(false); }, 320);
+    return () => clearTimeout(t);
+  }, [i]);
+  const capP = shown[capI] || current;
   // Disciplines two per line, joined with " + ": a third one starts a new line.
   // "exhibition design, production, communication design" →
   //   Exhibition Design + Production
   //   Communication Design
-  const discList = current ? String(current.disciplines || current.tags || "")
+  const discList = capP ? String(capP.disciplines || capP.tags || "")
     .split(",").map((t) => t.trim()).filter(Boolean)
     .map((t) => t.replace(/\b\w/g, (c) => c.toUpperCase())) : [];
   const discLines = [];
@@ -120,14 +139,14 @@ function Home({ go, setFilter, projects, isPublished, editing, homePinned, title
                     onClick={() => go("detail", current.id)}>
               {/* desktop: laid out on the picture (display:contents);
                   mobile: a caption under the picture */}
-              <span className="home-cap" key={current.id}>
-                <span className="home-ttl">{current.title}</span>
+              <span className={"home-cap" + (firstCap.current ? " first" : "") + (capOut ? " out" : "")} key={capP.id}>
+                <span className="home-ttl">{capP.title}</span>
                 {discLines.length > 0 && (
                   <span className="home-sub">
                     {discLines.map((l, k) => <span key={k} className="home-sub-line">{l}</span>)}
                   </span>
                 )}
-                {current.year && <span className="home-sub home-yr">{current.year}</span>}
+                {capP.year && <span className="home-sub home-yr">{capP.year}</span>}
               </span>
             </button>
           )}

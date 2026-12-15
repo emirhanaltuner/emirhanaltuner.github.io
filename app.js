@@ -463,9 +463,13 @@ function Home({
   // Phones: each new picture shows in its own colours for a moment, then
   // eases into the orange duotone (CSS keys off .is-toned, mobile only).
   const [toned, setToned] = React.useState(false);
+  // (the first picture arrives late in the opening sequence, so it keeps its
+  // own colours a little longer)
+  const tonedFirst = React.useRef(true);
   React.useEffect(() => {
     setToned(false);
-    const t = setTimeout(() => setToned(true), 1600);
+    const t = setTimeout(() => setToned(true), tonedFirst.current ? 2800 : 1600);
+    tonedFirst.current = false;
     return () => clearTimeout(t);
   }, [i]);
   const stageRef = React.useRef(null);
@@ -491,11 +495,36 @@ function Home({
     return () => clearInterval(id);
   }, [paused, shown.length]);
   const current = shown[i] || shown[0];
+  // Caption (phones): the old one fades out, then the new one slides in —
+  // the very first one arrives last in the opening sequence (.first).
+  const [capI, setCapI] = React.useState(i);
+  const [capOut, setCapOut] = React.useState(false);
+  const firstCap = React.useRef(true);
+  React.useEffect(() => {
+    if (capI === i) return;
+    let phone = false;
+    try {
+      phone = window.matchMedia("(max-width: 1100px)").matches;
+    } catch (e) {}
+    if (!phone) {
+      firstCap.current = false;
+      setCapI(i);
+      return;
+    }
+    setCapOut(true);
+    const t = setTimeout(() => {
+      firstCap.current = false;
+      setCapI(i);
+      setCapOut(false);
+    }, 320);
+    return () => clearTimeout(t);
+  }, [i]);
+  const capP = shown[capI] || current;
   // Disciplines two per line, joined with " + ": a third one starts a new line.
   // "exhibition design, production, communication design" →
   //   Exhibition Design + Production
   //   Communication Design
-  const discList = current ? String(current.disciplines || current.tags || "").split(",").map(t => t.trim()).filter(Boolean).map(t => t.replace(/\b\w/g, c => c.toUpperCase())) : [];
+  const discList = capP ? String(capP.disciplines || capP.tags || "").split(",").map(t => t.trim()).filter(Boolean).map(t => t.replace(/\b\w/g, c => c.toUpperCase())) : [];
   const discLines = [];
   for (let k = 0; k < discList.length; k += 2) discLines.push(discList.slice(k, k + 2).join(" + "));
   return /*#__PURE__*/React.createElement("div", {
@@ -565,18 +594,18 @@ function Home({
     onMouseLeave: () => setHover(false),
     onClick: () => go("detail", current.id)
   }, /*#__PURE__*/React.createElement("span", {
-    className: "home-cap",
-    key: current.id
+    className: "home-cap" + (firstCap.current ? " first" : "") + (capOut ? " out" : ""),
+    key: capP.id
   }, /*#__PURE__*/React.createElement("span", {
     className: "home-ttl"
-  }, current.title), discLines.length > 0 && /*#__PURE__*/React.createElement("span", {
+  }, capP.title), discLines.length > 0 && /*#__PURE__*/React.createElement("span", {
     className: "home-sub"
   }, discLines.map((l, k) => /*#__PURE__*/React.createElement("span", {
     key: k,
     className: "home-sub-line"
-  }, l))), current.year && /*#__PURE__*/React.createElement("span", {
+  }, l))), capP.year && /*#__PURE__*/React.createElement("span", {
     className: "home-sub home-yr"
-  }, current.year))))));
+  }, capP.year))))));
 }
 window.Home = Home;
 
@@ -999,7 +1028,8 @@ function Projects({
     className: "projects fade"
   }, /*#__PURE__*/React.createElement("div", {
     className: "works2",
-    ref: listRef
+    ref: listRef,
+    key: filter
   }, rows.map(p => {
     const draft = isPublished && !isPublished(p);
     const slot = previewSlotId(p, layouts);
@@ -1819,7 +1849,24 @@ function Detail({
     href: l.href || undefined,
     target: l.href ? "_blank" : undefined,
     rel: l.href ? "noopener noreferrer" : undefined
-  }, l.label)))), /*#__PURE__*/React.createElement(MediaGrid, {
+  }, /^\/\/\s*/.test(l.label) ? /*#__PURE__*/React.createElement(React.Fragment, null, "// ", /*#__PURE__*/React.createElement("span", {
+    className: "dl-t"
+  }, l.label.replace(/^\/\/\s*/, ""))) : /*#__PURE__*/React.createElement("span", {
+    className: "dl-t"
+  }, l.label)))), editing ? /*#__PURE__*/React.createElement(Editable, {
+    tag: "p",
+    className: "detail-note",
+    value: p.note,
+    placeholder: "note under the links (optional) \u2014 e.g. Published in \u2026",
+    onCommit: v => change({
+      note: v
+    })
+  }) : p.note && /*#__PURE__*/React.createElement("p", {
+    className: "detail-note",
+    dangerouslySetInnerHTML: {
+      __html: p.note
+    }
+  })), /*#__PURE__*/React.createElement(MediaGrid, {
     project: p,
     layout: layout,
     tweaks: tweaks,
@@ -3539,10 +3586,28 @@ function animateLogo() {
   const from = window.__logoFrom;
   window.__logoFrom = null;
   const el = visibleLogo();
-  if (!from || !el || !el.animate) return;
+  if (!el || !el.animate) return;
   try {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   } catch (e) {}
+  // Landing opened fresh (phone or desktop): the logo comes in first (then
+  // the links, the picture and its caption — see the CSS), sliding up like
+  // the Works rows.
+  if (!from) {
+    if (el.classList.contains("hm-logo") || el.classList.contains("topbar-logo") && document.querySelector(".page-home")) el.animate([{
+      opacity: 0,
+      transform: "translateY(24px)"
+    }, {
+      opacity: 1,
+      transform: "none"
+    }], {
+      duration: 650,
+      delay: 60,
+      easing: "cubic-bezier(.2,.75,.25,1)",
+      fill: "backwards"
+    });
+    return;
+  }
   const to = el.getBoundingClientRect();
   const dx = from.left + from.width / 2 - (to.left + to.width / 2);
   const dy = from.top + from.height / 2 - (to.top + to.height / 2);
@@ -3850,9 +3915,19 @@ function App() {
   const selRef = React.useRef(selId);
   selRef.current = selId;
   const leaveRef = React.useRef(0);
+  // A filter picked in the menu is applied only once the old list has faded
+  // out (in go below), so the list never swaps in one cut.
+  const filterNext = React.useRef(null);
+  const setFilterSoft = React.useCallback(k => {
+    filterNext.current = k;
+  }, []);
   const go = (p, id) => {
     const doGo = () => {
       leaveRef.current = 0;
+      if (filterNext.current !== null) {
+        setFilter(filterNext.current);
+        filterNext.current = null;
+      }
       popRef.current = false;
       // Leaving a project for Works → the list scrolls back to that project.
       if (p === "projects" && pageRef.current === "detail") window.__worksReturnTo = routeMerged && routeMerged.id || selRef.current;
@@ -3957,7 +4032,8 @@ function App() {
     if (!r.ok) throw new Error("Could not read index.html to build the pages.");
     // The editing page's own block (/edit/ only) never goes into the live pages.
     const rawTpl = await r.text();
-    const srcTpl = rawTpl.replace(/<!--EDIT-ONLY-->[\s\S]*?<!--\/EDIT-ONLY-->\s*/g, "");
+    // …nor the editor's hidden click point (the live site has /edit/ instead).
+    const srcTpl = rawTpl.replace(/<!--EDIT-ONLY-->[\s\S]*?<!--\/EDIT-ONLY-->\s*/g, "").replace(/<!--ADMIN-DOT-->[\s\S]*?<!--\/ADMIN-DOT-->\s*/g, "");
     const lay = contentRef.current.layouts || {};
     const pub = mergedProjects.filter(publishedOf);
     const out = [];
@@ -4682,13 +4758,13 @@ function App() {
   }), /*#__PURE__*/React.createElement(TopBar, {
     page: page,
     filter: filter,
-    setFilter: setFilter,
+    setFilter: setFilterSoft,
     go: go,
     projects: mergedProjects,
     filterOrder: filterOrder
   }), page === "home" && /*#__PURE__*/React.createElement(Home, {
     go: go,
-    setFilter: setFilter,
+    setFilter: setFilterSoft,
     projects: mergedProjects,
     isPublished: isPublished,
     editing: t.editLayout,

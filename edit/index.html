@@ -348,6 +348,15 @@
   .topbar-home{padding:36px 56px 8px}
   .topbar-home .topbar-left{justify-self:start;display:flex;align-items:center;gap:34px}
   .topbar-home .topbar-logo{justify-self:center;width:96px;height:96px}
+  /* desktop landing, opening sequence: logo (App.jsx) → Works and About /
+     Contact together → the picture, each sliding up like the Works rows */
+  @media (min-width:1101px){
+    .page-home .topbar.fade > nav{animation:rowIn .6s cubic-bezier(.2,.75,.25,1) .3s both}
+    .page-home .home-hero.fade > .home-stage{animation:rowIn .75s cubic-bezier(.2,.75,.25,1) .6s both}
+  }
+  @media (min-width:1101px) and (prefers-reduced-motion:reduce){
+    .page-home .topbar.fade > nav,.page-home .home-hero.fade > .home-stage{animation:none}
+  }
   .topbar-home .tf{opacity:1;font-size:1.15rem}
   .topbar-home .tf:hover{opacity:.6}
   /* About / Contact / detail share the landing header; the mobile filter row
@@ -372,7 +381,7 @@
   .topbar-logo image-slot::part(frame){background:transparent}
   /* inline SVG logo — colour via currentColor */
   .site-logo{display:block;width:100%;height:100%;color:var(--orange)}
-  .hm-logo .site-logo{width:88px;height:88px}
+  .hm-logo .site-logo{width:100%;height:100%}
   .topbar-center{justify-self:center;display:flex;align-items:center;gap:35px;
                  flex-wrap:wrap;justify-content:center}
   .topbar-right{justify-self:end;display:flex;align-items:center;gap:34px}
@@ -514,6 +523,12 @@
   .page-detail .detail-meta{color:var(--ink-brown)}
   .page-detail .detail-meta .sep{background:var(--ink-brown)}
   .page-detail .dlink{color:var(--ink-brown);opacity:1}
+  /* a link never breaks inside; when the row is full, the next link starts a new line */
+  .page-detail .detail-wide .detail-links{flex-wrap:wrap;row-gap:8px}
+  .page-detail .dlink{white-space:nowrap}
+  /* clickable: the words of each // link (and the link in the note line) get
+     the same thin underline */
+  .page-detail .dlink .dl-t{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
   .page-detail .dlink:hover{opacity:.6}
   .detail-wide .detail-meta{font-size:1.08rem;gap:16px;margin:0 0 50px}
   .detail-wide .detail-links{gap:22px;margin-bottom:0}
@@ -521,6 +536,11 @@
   /* project page: the links line matches the meta line's size and sits
      exactly halfway between it and the first picture */
   .page-detail .detail-wide .dlink{font-size:1.08rem}
+  /* optional sentence under the links (published in …) */
+  /* same size as the // links, close under them (one group) */
+  .detail-note{margin:10px 0 0;max-width:640px;font-size:1.08rem;line-height:1.5;color:var(--ink-brown)}
+  .detail-note a{color:inherit;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
+  .detail-note a:hover{opacity:.6}
   .page-detail .detail-wide .detail-meta{margin-bottom:34px}
   .page-detail .detail-head{margin-bottom:34px}
   /* previous / next project at the end of a project page */
@@ -731,7 +751,7 @@
                    border-top:1px solid var(--border)}
     .topbar-center:empty{display:none}
     .topbar-center .tf,.topbar-right .tf{font-size:1rem}
-    /* Landing (home) on mobile: logo top-left (88px) with Works / About /
+    /* Landing (home) on mobile: logo top-left (80px) with Works / About /
        Contact stacked on the right, spread over the logo's height; below, the
        rotating project pictures (3:2, as on desktop) in their "hover" look — orange duotone with
        the blue Zodiak title on top. Tap the picture → that project. */
@@ -740,19 +760,29 @@
     .home-hero{display:flex;flex-direction:column;height:100svh;padding:0;background:var(--bg)}
     .home-mobile-nav{display:flex;flex-direction:row;justify-content:space-between;align-items:stretch;
                      width:100%;padding:5vh 25px 0;flex:none}
-    .hm-logo{width:88px;height:88px;padding:0;background:none;border:0;cursor:pointer;transition:opacity .15s ease;
+    .hm-logo{width:80px;height:80px;padding:0;background:none;border:0;cursor:pointer;transition:opacity .15s ease;
              }
     .hm-logo:hover{opacity:.6}
-    .hm-logo image-slot{width:88px;height:88px;display:block}
+    .hm-logo image-slot{width:80px;height:80px;display:block}
     .hm-logo image-slot::part(frame){background:transparent}
     .hm-links{display:flex;flex-direction:column;align-items:flex-end;justify-content:space-between;
-              height:88px;animation:hmIn .5s ease .12s both}
+              height:80px}
+    /* opening sequence on phones: logo (App.jsx) → the three links one by one →
+       the picture → its caption, each sliding up like the Works rows */
+    .hm-link{animation:rowIn .6s cubic-bezier(.2,.75,.25,1) both}
+    .hm-link:nth-child(1){animation-delay:.25s}
+    .hm-link:nth-child(2){animation-delay:.35s}
+    .hm-link:nth-child(3){animation-delay:.45s}
+    .home-hero.fade > .home-stage{animation:rowIn .75s cubic-bezier(.2,.75,.25,1) .6s both}
+    .home-stage .home-cap.first{animation:rowIn .65s cubic-bezier(.2,.75,.25,1) 1.05s both}
+    .home-stage .home-cap.out{animation:capOut .3s ease both}
+    @keyframes capOut{from{opacity:1;transform:none}to{opacity:0;transform:translateY(-4px)}}
     .hm-link{background:none;border:0;font-family:inherit;font-size:1rem;color:var(--orange);
              padding:0;cursor:pointer;line-height:1;transition:opacity .15s ease}
     .hm-link:hover{opacity:.6}
     @keyframes hmIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
     @keyframes hmLinksIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
-    @media(prefers-reduced-motion:reduce){.hm-logo,.hm-links{animation:none}}
+    @media(prefers-reduced-motion:reduce){.hm-logo,.hm-links,.hm-link,.home-hero.fade > .home-stage,.home-stage .home-cap{animation:none}}
     .home-stage{display:block;position:relative;flex:1;min-height:0;width:auto;max-width:none;height:auto;
                 margin:24px 25px calc(25px + env(safe-area-inset-bottom));animation:hmIn .6s ease .2s both}
     /* the picture at its own 3:2 proportion, full width, a little above the
@@ -838,7 +868,8 @@
     .detail-head{width:100% !important}
     .detail-wide .detail-title{font-size:clamp(26px,8vw,34px);line-height:1.08}   /* same size as the Works list titles */
     .detail-wide .detail-meta{font-size:.9rem;gap:8px;flex-wrap:wrap}
-    .page-detail .detail-wide .dlink{font-size:.9rem}
+    .page-detail .detail-wide .dlink,.detail-note{font-size:.9rem}
+    .detail-note{margin-top:6px}
     /* phones: year | venue • city on one line when it fits; when it doesn't, the
        venue drops to the next line and the "|" disappears (it belongs to the
        venue and is clipped off when the venue starts a line — no measuring).
@@ -983,9 +1014,11 @@
 
   <!-- Admin trigger — completely invisible 6×6px point, bottom-left corner.
        No cursor change, no hover, no visual trace. Only the owner knows it's here. -->
+<!--ADMIN-DOT-->
   <div onclick="__adminOpen()"
        style="position:fixed;bottom:10px;left:10px;z-index:9998;
               width:6px;height:6px;cursor:default;"></div>
+  <!--/ADMIN-DOT-->
 
   <!-- Admin password modal -->
   <div id="__admin_modal"

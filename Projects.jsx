@@ -285,7 +285,7 @@ function Projects({ projects, filter, go, isPublished, editing, layouts }) {
 
   return (
     <div className="projects fade">
-      <div className="works2" ref={listRef}>
+      <div className="works2" ref={listRef} key={filter}>
         {rows.map((p) => {
         const draft = isPublished && !isPublished(p);
         const slot = previewSlotId(p, layouts);
