@@ -446,7 +446,7 @@
     .page-projects .w-ttl{transition:transform .5s cubic-bezier(.2,.7,.2,1),color .3s ease}
     .page-projects .work-row:hover .w-ttl{transform:translateX(34px);font-style:italic;color:var(--orange)}
     /* the project's first image, following the cursor */
-    .work-preview{position:fixed;left:0;top:0;z-index:30;width:calc(min(42vw,760px) * min(1, var(--r,1.5)));aspect-ratio:var(--r,1.5);
+    .work-preview{position:fixed;left:0;top:0;z-index:30;width:calc(min(38vw,760px) * min(1, var(--r,1.5)));aspect-ratio:var(--r,1.5);
                   pointer-events:none;will-change:transform}
     .work-preview .wp-inner{position:absolute;inset:0;opacity:0;transform:scale(.94);
                             /* faint warm shadow: barely visible, but lifts the picture */
@@ -536,6 +536,22 @@
   /* project page: the links line matches the meta line's size and sits
      exactly halfway between it and the first picture */
   .page-detail .detail-wide .dlink{font-size:1.08rem}
+  /* phones, project pages: tap a picture → a small expand button appears in
+     its top-right corner; tap that → the picture opens full screen */
+  .zoom-btn{position:absolute;top:10px;right:10px;z-index:5;width:38px;height:38px;border:0;border-radius:50%;
+            background:rgba(245,240,235,.92);color:var(--ink-brown);display:flex;align-items:center;justify-content:center;
+            box-shadow:0 2px 10px rgba(0,0,0,.18);cursor:pointer;padding:0;animation:zoomIn .25s ease both;
+            -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+  .zoom-btn svg{width:18px;height:18px}
+  @keyframes zoomIn{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:none}}
+  .zoom-view{position:fixed;inset:0;z-index:200;background:var(--bg);display:flex;align-items:center;
+             justify-content:center;padding:calc(56px + env(safe-area-inset-top)) 12px calc(24px + env(safe-area-inset-bottom));
+             opacity:0;transition:opacity .3s ease}
+  .zoom-view.on{opacity:1}
+  .zoom-view img{max-width:100%;max-height:100%;object-fit:contain;display:block;transform:scale(.97);transition:transform .35s cubic-bezier(.2,.75,.25,1)}
+  .zoom-view.on img{transform:none}
+  .zoom-close{position:absolute;top:calc(14px + env(safe-area-inset-top));right:16px;width:38px;height:38px;border:0;background:none;
+              color:var(--ink-brown);font:300 30px/1 var(--font);cursor:pointer;padding:0}
   /* optional sentence under the links (published in …) */
   /* same size as the // links, close under them (one group) */
   .detail-note{margin:10px 0 0;max-width:640px;font-size:1.08rem;line-height:1.5;color:var(--ink-brown)}
@@ -1134,7 +1150,7 @@
   <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
   <script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
 
-  <script src="image-slot.js?v=8"></script>
+  <script src="image-slot.js?v=9"></script>
 
   <script type="text/babel" src="Logo.jsx"></script>
   <script type="text/babel" src="Header.jsx"></script>

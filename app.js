@@ -1720,6 +1720,88 @@ function Detail({
   }, [p.id, p.year, p.location, editing]);
   const change = onHeaderChange || (() => {});
 
+  // Phones: tapping a picture shows a small expand button in its corner;
+  // tapping that opens the picture full screen. (A tap is a click; a swipe
+  // that scrolls the page is not, so scrolling never opens anything.)
+  const [zoomSrc, setZoomSrc] = React.useState(null);
+  const [zoomOn, setZoomOn] = React.useState(false);
+  React.useEffect(() => {
+    if (editing) return;
+    let btn = null,
+      timer = 0,
+      shownAt = 0;
+    const hide = () => {
+      clearTimeout(timer);
+      if (btn) {
+        btn.remove();
+        btn = null;
+      }
+    };
+    const onClick = e => {
+      if (!window.matchMedia("(max-width:1100px)").matches) return;
+      if (e.target.closest && e.target.closest(".zoom-btn")) return;
+      const slot = e.target.closest && e.target.closest(".grid-mobile image-slot[data-filled]");
+      if (!slot || slot.closest(".gv-facade")) {
+        hide();
+        return;
+      }
+      const img = slot.shadowRoot && slot.shadowRoot.querySelector(".frame img");
+      const src = img && (img.currentSrc || img.src);
+      const block = slot.closest(".grid-block");
+      if (!src || !block) return;
+      hide();
+      btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "zoom-btn";
+      btn.setAttribute("aria-label", "View larger");
+      btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/></svg>';
+      btn.onclick = ev => {
+        ev.stopPropagation();
+        hide();
+        setZoomSrc(src);
+        requestAnimationFrame(() => requestAnimationFrame(() => setZoomOn(true)));
+      };
+      // top-right of the picture, kept below the sticky header if the
+      // picture's top is hidden under it
+      const head = document.querySelector(".topbar");
+      const hb = head ? head.getBoundingClientRect().bottom : 0;
+      const bt = block.getBoundingClientRect().top;
+      if (bt < hb) btn.style.top = hb - bt + 10 + "px";
+      block.appendChild(btn);
+      shownAt = window.scrollY;
+      timer = setTimeout(hide, 3500);
+    };
+    const onScroll = () => {
+      if (btn && Math.abs(window.scrollY - shownAt) > 40) hide();
+    };
+    document.addEventListener("click", onClick);
+    window.addEventListener("scroll", onScroll, {
+      passive: true
+    });
+    return () => {
+      document.removeEventListener("click", onClick);
+      window.removeEventListener("scroll", onScroll);
+      hide();
+    };
+  }, [editing, p.id]);
+  const closeZoom = () => {
+    setZoomOn(false);
+    setTimeout(() => setZoomSrc(null), 300);
+  };
+  React.useEffect(() => {
+    if (!zoomSrc) return;
+    const k = e => {
+      if (e.key === "Escape") closeZoom();
+    };
+    document.addEventListener("keydown", k);
+    const o = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.removeEventListener("keydown", k);
+      document.body.style.overflow = o;
+    };
+  }, [zoomSrc]);
+
   // Links. Every project page carries // saltonline.org by default; if the project's
   // own links don't already include it, it's prepended — UNLESS the links have been
   // user-edited (headOverride has a `links` key), in which case the stored array is
@@ -1760,7 +1842,20 @@ function Detail({
   const removeLink = i => commitLinks(linkObjs.filter((_, j) => j !== i));
   return /*#__PURE__*/React.createElement("div", {
     className: "wrap-wide detail-wide fade"
-  }, /*#__PURE__*/React.createElement("div", {
+  }, zoomSrc && ReactDOM.createPortal(/*#__PURE__*/React.createElement("div", {
+    className: "zoom-view" + (zoomOn ? " on" : ""),
+    onClick: closeZoom,
+    role: "dialog",
+    "aria-label": p.title
+  }, /*#__PURE__*/React.createElement("img", {
+    src: zoomSrc,
+    alt: "Emirhan Altuner, " + String(p.title || "").replace(/<[^>]*>/g, "")
+  }), /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    className: "zoom-close",
+    "aria-label": "Close",
+    onClick: closeZoom
+  }, "\xD7")), document.body), /*#__PURE__*/React.createElement("div", {
     className: "detail-head" + (editing ? " editing-head" : ""),
     style: {
       width: gw
